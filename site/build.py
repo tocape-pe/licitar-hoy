@@ -598,7 +598,8 @@ def construir(sitio: Sitio, out: Path) -> None:
     out.mkdir(parents=True)
 
     def escribir(path: str, plantilla: str, indexable: bool, lastmod: str | None = None, **ctx):
-        html = env.get_template(plantilla).render(path=path, canonical=sitio.abs(path), indexable=indexable, **ctx)
+        html = env.get_template(plantilla).render(path=path, canonical=sitio.abs(path), indexable=indexable,
+                                                  solo_bing=indexable and not para_google(path, plantilla), **ctx)
         rel = path.strip("/")
         destino = (out / rel / "index.html") if path.endswith("/") else (out / rel)
         if out.resolve() not in destino.resolve().parents:
@@ -917,6 +918,12 @@ def construir(sitio: Sitio, out: Path) -> None:
     escribir_sitemaps(sitio, out)
 
 
+def para_google(path: str, plantilla: str) -> bool:
+    """30-nov-2026: tras el castigo de Google a toca.pe (9-nov), Google solo indexa la portada y las
+    páginas de texto (guías, glosario, acerca). El resto lleva googlebot noindex: Bing y ChatGPT lo siguen viendo."""
+    return path == "/" or plantilla.startswith("info/")
+
+
 def escribir_sitemaps(sitio: Sitio, out: Path) -> None:
     def urlset(paginas):
         filas = []
@@ -928,7 +935,7 @@ def escribir_sitemaps(sitio: Sitio, out: Path) -> None:
 
     indexables = [p for p in sitio.paginas if p["indexable"] and "/pagina/" not in p["path"]]
     avisos = [p for p in indexables if p["plantilla"] == "aviso.html"]
-    info = [p for p in indexables if p["plantilla"].startswith("info/")]
+    info = [p for p in indexables if para_google(p["path"], p["plantilla"])]
     listados = [p for p in indexables if p not in avisos and p not in info]
     archivos = []
 
@@ -948,7 +955,8 @@ def escribir_sitemaps(sitio: Sitio, out: Path) -> None:
     fichas = []
     for i in range(0, max(1, len(avisos)), 2000):
         guardar(f"sitemap-avisos-{i // 2000 + 1}.xml", avisos[i:i + 2000], fichas)
-    guardar("sitemap-listados.xml", listados, archivos)
+    # 30-nov-2026: los listados también salen del sitemap de Google (googlebot noindex); quedan para Bing.
+    guardar("sitemap-listados.xml", listados, fichas)
     guardar("sitemap-info.xml", info, archivos)
     indice("sitemap.xml", archivos)
     indice("sitemap-fichas.xml", fichas)

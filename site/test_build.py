@@ -109,6 +109,12 @@ def test_construye_sitio_completo(tmp_path):
     assert B.main(["--data", str(data), "--out", str(tmp_path / "public"), "--hoy", "2026-10-29"]) == 0
     pub = tmp_path / "public"
     assert (pub / "sitemap.xml").exists() and (pub / "robots.txt").exists()
+    # Google solo indexa la portada y las guías (castigo a toca.pe, 30-nov-2026); el resto lleva googlebot noindex
+    gb = '<meta name="googlebot" content="noindex'
+    assert gb not in (pub / "index.html").read_text(encoding="utf-8")
+    assert gb not in (pub / "glosario" / "index.html").read_text(encoding="utf-8")
+    assert gb in (pub / "objeto" / "obras" / "index.html").read_text(encoding="utf-8")
+    assert "sitemap-listados" not in (pub / "sitemap.xml").read_text(encoding="utf-8")
     html = next((pub / "licitacion").glob("*1261357/index.html")).read_text(encoding="utf-8")
     assert '"@type":"Demand"' in html and 'content="index' in html
     assert "contratacionesabiertas.oece.gob.pe/proceso/ocds-dgv273-seacev3-1261357" in html
