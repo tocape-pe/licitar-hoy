@@ -1,8 +1,10 @@
 {% extends "base.html" %}
 {% block contenido %}
-<div class="texto">
+<div class="texto nf">
+  <p class="nf-num" aria-hidden="true">404</p>
   <h1>{{ h1 }}</h1>
   <p>Puede que la licitación haya salido de convocatoria o que el enlace esté mal escrito.</p>
-  <p><a class="boton" href="{{ url('/esta-semana/') }}">Ver las que cierran esta semana</a></p>
+  <p class="nf-btns"><a class="boton" href="{{ url('/esta-semana/') }}">Ver las que cierran esta semana</a></p>
+  <p><a href="{{ url('/') }}">Ir a la portada</a> · <a href="{{ url('/buscar/') }}">Buscar una licitación</a></p>
 </div>
 {% endblock %}

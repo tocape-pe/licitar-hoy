@@ -17,6 +17,7 @@ import argparse
 import hashlib
 import json
 import math
+import os
 import re
 import shutil
 import sys
@@ -29,6 +30,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
+import guias as G  # noqa: E402
 import textos as T  # noqa: E402
 
 LIMA = timezone(timedelta(hours=-5))
@@ -163,16 +165,16 @@ INFO = [
     {"slug": "como-participar-en-una-licitacion", "title": "Cómo participar en una licitación del Estado siendo pyme",
      "h1": "Cómo participar en una licitación del Estado siendo pyme", "indexable": True, "lastmod": "2026-10-30",
      "desc": "De encontrar la licitación a firmar el contrato: RNP, bases, registro de participantes, consultas, "
-             "oferta en el SEACE y buena pro, con consejos para pequeñas empresas."},
+             "oferta en el SEACE y buena pro, con consejos para pymes."},
     {"slug": "etapas-de-una-licitacion", "title": "Etapas de una licitación: consultas, bases integradas y buena pro",
      "h1": "Etapas de una licitación del Estado, explicadas", "indexable": True, "lastmod": "2026-10-30",
-     "desc": "Qué significa cada etapa de un procedimiento de selección: convocatoria, registro de participantes, "
-             "consultas y observaciones, integración de bases, ofertas, evaluación y buena pro."},
+     "desc": "Cada etapa de un procedimiento de selección: convocatoria, registro de participantes, consultas, "
+             "integración de bases, ofertas, evaluación y buena pro."},
 ]
 INFO.append({"slug": "glosario", "title": "Glosario de licitaciones: bases integradas, buena pro y más",
              "h1": "Glosario de licitaciones del Estado", "indexable": True, "lastmod": "2026-10-30",
-             "desc": "Qué significan bases integradas, buena pro, consentimiento, desierto, postor, participante, "
-                     "RNP, SEACE y otros términos de las contrataciones públicas, en una línea cada uno."})
+             "desc": "Qué significan bases integradas, buena pro, consentimiento, desierto, postor, RNP, SEACE y otros "
+                     "términos de las compras públicas, en una línea cada uno."})
 GUIAS = [p for p in INFO if p["slug"].startswith(("como-", "etapas-", "glosario"))]
 # Buscador: índice JSON que static/buscar.js filtra en el navegador (GitHub Pages no tiene servidor).
 # Cada aviso es una lista en este orden; "palabras" son las de la descripción, ítems, provincia,
@@ -180,7 +182,34 @@ GUIAS = [p for p in INFO if p["slug"].startswith(("como-", "etapas-", "glosario"
 CAMPOS_INDICE = ["slug", "entidad", "que", "monto", "objeto", "tipo", "dep", "consultas_fin", "nomenclatura",
                  "convocatoria", "palabras"]
 PALABRAS_VACIAS = set("de la el los las del en y a al para por con o u e su sus que se un una n nro".split())
-ADSENSE = "ca-pub-6522291453297769"  # anuncios automáticos de AdSense (cuenta del dominio toca.pe)
+# Anuncios y visitas: las mismas cuentas de siempre (dominio toca.pe). Se pueden cambiar o apagar con las
+# variables LICITAR_ADSENSE / LICITAR_GOATCOUNTER (GitHub: Settings > Secrets and variables > Actions >
+# Variables); un valor "no" las apaga.
+ADSENSE = os.environ.get("LICITAR_ADSENSE") or "ca-pub-6522291453297769"
+GOATCOUNTER = os.environ.get("LICITAR_GOATCOUNTER") or "3b3n3z3r333"  # panel: 3b3n3z3r333.goatcounter.com
+ADSENSE, GOATCOUNTER = ("" if ADSENSE == "no" else ADSENSE), ("" if GOATCOUNTER == "no" else GOATCOUNTER)
+# ---- Quién hace el sitio: Licitar Hoy es una herramienta gratuita de toca.pe. Se menciona en la franja superior,
+#      el menú lateral, el pie, /acerca/, los bloques "Cotiza gratis" (templates/_toca.html) y los datos
+#      estructurados. Los enlaces llevan utm para medir en la analítica de toca.pe cuántos llegan desde aquí.
+CREADOR = {
+    "nombre": "toca.pe", "url": "https://toca.pe/", "que": "agencia de diseño web y marketing digital en Perú",
+    "contacto": "https://toca.pe/contacto/",  # botón "Cotiza gratis"
+    "servicios": [  # (nombre, enlace) en el bloque de la portada
+        ("Páginas web", "https://toca.pe/servicios/paginas-web/"),
+        ("Tiendas online con Yape y Plin", "https://toca.pe/servicios/tiendas-online/"),
+        ("Marketing digital", "https://toca.pe/servicios/marketing-digital/"),
+        ("CRM a medida", "https://toca.pe/servicios/crm/"),
+    ],
+}
+OTRAS_HERRAMIENTAS = [  # otras herramientas gratis de toca.pe (pie, portada y /acerca/)
+    ("Chamba al Toque", "https://chambearhoy.toca.pe/", "convocatorias de trabajo en el Estado"),
+    ("Cortes de luz programados", "https://cortehoy.toca.pe/", "cortes de luz por distrito"),
+]
+
+
+def enlace_creador(url: str, lugar: str) -> str:
+    """Enlace a un sitio de toca.pe con utm, para ver en su analítica cuántos llegan desde Licitar Hoy."""
+    return f"{url}?utm_source=licitarhoy&utm_medium=referral&utm_campaign={lugar}"
 
 
 # ---------------------------------------------------------------- formato
@@ -403,6 +432,21 @@ class Sitio:
 
     def preparar(self, a: dict) -> dict:
         p = dict(a)
+        # Campos de relleno ("HHH", "---", "prueba"): se tratan como dato que no vino. El aviso original
+        # (a) no se toca: el hash, el slug congelado y el índice de búsqueda siguen igual.
+        original, a = a, dict(a)
+        for k in ("departamento", "provincia", "distrito"):
+            a[k] = T.sin_relleno(a.get(k))
+        if T.relleno(a["descripcion"]):
+            reales = [i["descripcion"] for i in a.get("items") or [] if i.get("descripcion") and not T.relleno(i["descripcion"])]
+            # sin ningún texto real: se nombra con datos que sí vinieron (tipo y nomenclatura), nunca con el relleno
+            a["descripcion"] = reales[0] if reales else f"{a.get('tipo') or 'Procedimiento'} {a['nomenclatura']}"
+        p["descripcion"] = a["descripcion"]
+        a["items"] = [{**i, "descripcion": T.sin_relleno(i.get("descripcion")), "unidad": T.sin_relleno(i.get("unidad"))}
+                      for i in a.get("items") or []]
+        a["documentos"] = [{**d, "titulo": T.sin_relleno(d.get("titulo"))} for d in a.get("documentos") or []]
+        p.update(departamento=a["departamento"], provincia=a["provincia"], distrito=a["distrito"],
+                 documentos=a["documentos"])
         p["entidad_txt"] = T.nombre_propio(T.normalizar_entidad(a["entidad"]))
         p["entidad_slug"] = self.entidad_slug(a["entidad"].upper(), p["entidad_txt"])
         dep = (a.get("departamento") or "").upper().strip()
@@ -439,7 +483,7 @@ class Sitio:
         p["cerrado"] = False
 
         st = self.state["avisos"].get(a["ocid"])
-        h = hash_contenido(a)
+        h = hash_contenido(original)
         hoy = self.hoy.isoformat()
         if not st:
             st = {"slug": T.slug_aviso(p["corta"], p["entidad_txt"], a["id"] or a["ocid"].rsplit("-", 1)[-1]),
@@ -532,10 +576,14 @@ class Sitio:
 
 # ---------------------------------------------------------------- render
 
+HOJAS_CSS = ("tema.css", "estilos.css")  # colores y fuente (tema.css) + componentes (estilos.css)
+SCRIPTS = ("interfaz.js",)  # se publican con huella en el nombre (caché larga)
+
 def minificar_css(css: str) -> str:
     css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
     css = re.sub(r"\s+", " ", css)
-    css = re.sub(r"\s*([{}:;,>])\s*", r"\1", css)
+    css = re.sub(r"\s*([{};,>])\s*", r"\1", css)
+    css = re.sub(r":\s+", ":", css)  # sin tocar el espacio ANTES de ":" (".cab :focus-visible" es otro selector)
     return css.replace(";}", "}").strip()
 
 
@@ -561,7 +609,16 @@ def titulo_aviso(a: dict, limite: int = 70) -> str:
 def construir(sitio: Sitio, out: Path) -> None:
     env = Environment(loader=FileSystemLoader(HERE / "templates"), autoescape=select_autoescape(["html", "xml"]),
                       trim_blocks=True, lstrip_blocks=True)
-    css = minificar_css((HERE / "static" / "estilos.css").read_text(encoding="utf-8-sig"))
+    # tema.css + estilos.css, minificados y publicados como un archivo con huella (estilos.ab12cd34.css): el
+    # navegador lo guarda una vez y cada página pesa menos. La huella cambia si cambia el contenido.
+    css = minificar_css("\n".join((HERE / "static" / n).read_text(encoding="utf-8-sig") for n in HOJAS_CSS))
+    css = css.replace("url(/fuentes/", f"url({sitio.base_path}/fuentes/")  # por si el sitio vive en una subcarpeta
+    interfaz = (HERE / "static" / "interfaz.js").read_text(encoding="utf-8")
+
+    def con_huella(nombre: str, texto: str) -> str:
+        base, ext = nombre.rsplit(".", 1)
+        return f"/{base}.{hashlib.sha256(texto.encode('utf-8')).hexdigest()[:10]}.{ext}"
+    css_ruta, js_ruta = con_huella("estilos.css", css), con_huella("interfaz.js", interfaz)
     departamentos = sorted(({"nombre": v[0]["dep_txt"], "slug": k, "n": len(v), "path": f"/departamento/{k}/"}
                             for k, v in sitio.por_dep.items()), key=lambda d: d["nombre"])
     objetos = [{"nombre": nombre, **o, "n": len(sitio.por_objeto.get(nombre, [])), "path": f"/objeto/{o['slug']}/"}
@@ -580,8 +637,10 @@ def construir(sitio: Sitio, out: Path) -> None:
     env.globals.update(
         url=sitio.url, abs=sitio.abs, anio=sitio.anio, ld_json=ld_json, miles=miles, plural=plural,
         fecha_larga=fecha_larga, fecha_corta=fecha_corta, soles=soles, departamentos=departamentos,
-        adsense=ADSENSE, guias=GUIAS,
-        objetos=objetos, rubros=rubros, rangos=rangos, css=css, contacto=CONTACTO, marca=MARCA,
+        adsense=ADSENSE, goatcounter=GOATCOUNTER, guias=GUIAS,
+        css_ruta=css_ruta, js_ruta=js_ruta, por_pagina=POR_PAGINA, creador=CREADOR, otras_herramientas=OTRAS_HERRAMIENTAS,
+        enlace_creador=enlace_creador, marca_sitio=MARCA, total_entidades=len(sitio.por_entidad),
+        objetos=objetos, rubros=rubros, rangos=rangos, contacto=CONTACTO, marca=MARCA,
         fuente=FUENTE, fuente_url=FUENTE_URL, licencia_url=LICENCIA_URL, seace_url=SEACE_URL,
         hoy=sitio.hoy.isoformat(),
         actualizado_txt=f"{fecha_larga(actualizado.date().isoformat())}, {actualizado:%H:%M}",
@@ -596,10 +655,18 @@ def construir(sitio: Sitio, out: Path) -> None:
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
+    (out / css_ruta.lstrip("/")).write_text(css, encoding="utf-8")
+    (out / js_ruta.lstrip("/")).write_text(interfaz, encoding="utf-8")
 
-    def escribir(path: str, plantilla: str, indexable: bool, lastmod: str | None = None, **ctx):
+    def escribir(path: str, plantilla: str, indexable: bool, lastmod: str | None = None, despues=None, **ctx):
         html = env.get_template(plantilla).render(path=path, canonical=sitio.abs(path), indexable=indexable,
                                                   solo_bing=indexable and not para_google(path, plantilla), **ctx)
+        if despues:
+            html = despues(html)
+        if css_ruta not in html or js_ruta not in html:
+            # Pasa si se sube build.py nuevo con plantillas viejas: la web saldría sin diseño. Mejor no publicar.
+            raise SystemExit(f"ERROR: {path} no enlaza {css_ruta} / {js_ruta}. Las plantillas de site/templates/ "
+                             "(base.html, _interfaz.html…) no son de la misma versión que build.py: súbelas todas juntas.")
         rel = path.strip("/")
         destino = (out / rel / "index.html") if path.endswith("/") else (out / rel)
         if out.resolve() not in destino.resolve().parents:
@@ -651,6 +718,8 @@ def construir(sitio: Sitio, out: Path) -> None:
                                 "Gratis y sin registro.", f"Actualizado el {hoy_txt}."]),
              h1="Licitaciones en Perú para tu empresa",
              semana=semana[:PORTADA_ULTIMAS], n_semana=len(semana), resumen=r_all,
+             n_hoy=sum(1 for a in sitio.abiertos if a["dias"] == 0),
+             n_adjudicadas=sum(1 for a in sitio.cerrados if a["adjudicaciones_txt"]),
              ld=[{"@context": "https://schema.org", "@type": "WebSite", "name": MARCA,
                   "alternateName": "Licitar Hoy: licitaciones del Perú",
                   "url": sitio.abs("/"), "inLanguage": "es-PE",
@@ -661,7 +730,9 @@ def construir(sitio: Sitio, out: Path) -> None:
                  {"@context": "https://schema.org", "@type": "Organization", "name": MARCA,
                   "url": sitio.abs("/"), "logo": sitio.abs("/icon-192.png"), "email": CONTACTO,
                   "description": "Licitaciones del Estado peruano tomadas de los datos abiertos del OECE, "
-                                 "gratis y sin registro.", "areaServed": {"@type": "Country", "name": "Perú"}}])
+                                 "gratis y sin registro.", "areaServed": {"@type": "Country", "name": "Perú"},
+                  "parentOrganization": {"@type": "Organization", "name": CREADOR["nombre"], "url": CREADOR["url"],
+                                         "description": CREADOR["que"].capitalize()}}])
 
     # Avisos (vigentes indexables; cerrados con noindex y sin datos estructurados).
     # Misma entidad y misma descripción en varios procedimientos: el título lleva
@@ -897,7 +968,13 @@ def construir(sitio: Sitio, out: Path) -> None:
             ld.append({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
                 {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": r}}
                 for q, r in faq]})
+        es_guia = p in GUIAS
+        relacionadas = [dict(g, path=f"/{g['slug']}/") for g in GUIAS if g["slug"] != p["slug"]][:3]
         escribir(f"/{p['slug']}/", f"info/{p['slug']}.html", p["indexable"], p["lastmod"],
+                 # guias.py le da forma de guía (índice, pasos, recuadros) sin cambiar el texto
+                 despues=lambda h, p=p, es_guia=es_guia, rel=relacionadas: G.enriquecer(
+                     h, es_guia=es_guia, fecha_txt=fecha_larga(p["lastmod"]), relacionadas=rel, url=sitio.url,
+                     lateral=str(env.get_template("_toca.html").module.promo("guia", "lateral"))),
                  titulo=p["title"], h1=p["h1"], descripcion=p["desc"], revisado=p["lastmod"],
                  faq=faq, migas=[("Inicio", "/"), (p["h1"], None)], ld=ld)
 
@@ -909,7 +986,7 @@ def construir(sitio: Sitio, out: Path) -> None:
 
     static = HERE / "static"
     for f in static.rglob("*"):
-        if f.is_file() and f.name != "estilos.css":
+        if f.is_file() and f.name not in HOJAS_CSS + SCRIPTS:
             dest = out / f.relative_to(static)
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(f, dest)

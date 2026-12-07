@@ -1,0 +1,6 @@
+{#- Interacciones de interfaz (misma base que Chamba al Toque). Sin dependencias; si el JS falla, todo sigue funcionando:
+    · Desplegable propio para <select data-desplegable> (el <select> nativo se conserva oculto y es el que se envía).
+    · Cargador al navegar: barra superior + logo con ondas si la página tarda más de 350 ms. -#}
+{% from "_logo.html" import logo %}
+<div class="cargador-velo" aria-hidden="true"><div class="cargador-diana">{{ logo() }}<i></i><i></i><i></i></div><p>Cargando licitaciones…</p></div>
+<script src="{{ url(js_ruta) }}" defer></script>

@@ -96,27 +96,26 @@
   function tarjeta(a) {
     var art = el('article', 'tarjeta');
     art.appendChild(el('p', 't-entidad', a.e));
-    var h = el('h' + nivel, 't-que');
+    var h = el('h' + nivel, 't-cargo t-que');
     var enlace = el('a', null, a.c.charAt(0).toUpperCase() + a.c.slice(1));
     enlace.href = base + '/licitacion/' + a.slug + '/';
     h.appendChild(enlace);
     art.appendChild(h);
     var fila = el('p', 't-datos');
-    fila.appendChild(a.m ? el('strong', 't-monto', a.m) : el('span', 't-monto t-sin', 'Monto no publicado'));
-    fila.appendChild(el('span', 't-tipo', (a.o || 'Contratación') + ' · ' + a.t));
-    fila.appendChild(el('span', 't-lugar', datos.deps[a.d]));
-    art.appendChild(fila);
-    var plazo = el('p', 't-plazo');
+    fila.appendChild(a.m ? el('strong', 't-sueldo t-monto', a.m) : el('span', 't-sueldo t-monto t-sin', 'Monto no publicado'));
+    fila.appendChild(el('span', 't-tipo', (a.o || 'Contratación') + (a.t ? ' · ' + a.t : '')));
+    if (datos.deps[a.d]) fila.appendChild(el('span', 't-lugar', datos.deps[a.d]));
     var d = dias(a.fin), txt = consultasTexto(d, a.fin);
     if (txt) {
       var t = el('time', 't-cierre' + (d >= 0 && d <= DIAS_URGENTE ? ' urgente' : ''), txt);
       t.dateTime = a.fin;
-      plazo.appendChild(t);
+      fila.appendChild(t);
     }
-    if (a.v >= 2) plazo.appendChild(el('span', 't-chip', a.v + '.ª convocatoria'));
-    art.appendChild(plazo);
-    var ver = el('span', 't-ver', a.n);
+    if (a.v >= 2) fila.appendChild(el('span', 't-chip', a.v + '.ª convocatoria'));
+    art.appendChild(fila);
+    var ver = el('span', 't-ver');
     ver.setAttribute('aria-hidden', 'true');
+    ver.appendChild(el('span', 't-nomen', a.n));
     art.appendChild(ver);
     return art;
   }
@@ -133,6 +132,8 @@
 
   function mostrarZona(si) {
     if (modo === 'portada') zona.hidden = !si;
+    var ideas = document.getElementById('b-ideas');
+    if (ideas) ideas.hidden = si;
   }
 
   function filtrar(v) {

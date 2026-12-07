@@ -274,6 +274,26 @@ def _sin_tildes(s: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn")
 
 
+RELLENO = re.compile(r"(?:PRUEBA|TEST|ASDF\w*|QWERTY\w*|LOREM IPSUM.*|POR DEFINIR|POR DETERMINAR|PENDIENTE|XX+)")
+
+
+def relleno(t: str | None) -> bool:
+    """Texto puesto solo para llenar un campo ('HHH', 'SSSS', 'xxx', '---', 'prueba'). Se trata como
+    dato que no vino: no se muestra ni se usa para armar títulos o páginas (igual que en Chamba al Toque)."""
+    t = re.sub(r"\s+", " ", (t or "")).strip().upper()
+    if not t:
+        return False
+    letras = re.sub(r"[^A-ZÁÉÍÓÚÑÜ]", "", t)
+    return (not letras and not t.isdigit()  # "----", "...", "*"
+            or bool(re.fullmatch(r"(.{1,2})\1{2,}", letras))  # HHH, SSSS, ASASAS
+            or bool(RELLENO.fullmatch(t.strip(".-_ \"'"))))
+
+
+def sin_relleno(t: str | None) -> str | None:
+    """El mismo texto, o None si es de relleno."""
+    return None if relleno(t) else t
+
+
 def limpiar(texto: str | None) -> str:
     """Quita el "¿" huérfano que el SEACE deja donde iban comillas o guiones
     ('ADQUISICIÓN DE ¿LECHE EVAPORADA¿', 'LIMA¿ I ETAPA'). Si el texto tiene

@@ -1,6 +1,45 @@
+{#- ==========================================================================
+    PLANTILLA BASE · cabecera y pie únicos para TODAS las páginas.
+    Para cambiar el menú, las guías del pie o los enlaces legales, edita estas
+    listas (ruta, texto). El logo está en _logo.html y los colores en
+    static/tema.css. Misma estructura que Chamba al Toque.
+    ========================================================================== -#}
+{% from "_logo.html" import logo %}
+{% set MENU = [
+  ('/', 'Inicio'),
+  ('/esta-semana/', 'Esta semana'),
+  ('/objeto/obras/', 'Obras'),
+  ('/objeto/bienes/', 'Bienes'),
+  ('/objeto/servicios/', 'Servicios'),
+] %}
+{# Menú lateral (celular y tablet): lo de arriba y además estas secciones #}
+{% set MENU_MAS = [
+  ('/objeto/consultoria/', 'Consultorías'),
+  ('/adjudicadas/', 'Adjudicadas: quién ganó'),
+  ('/rubro/', 'Por rubro'),
+  ('/monto/', 'Por monto'),
+  ('/entidad/', 'Por entidad'),
+] %}
+{# Íconos del menú (trazos SVG de 24x24) #}
+{% set ICONOS = {
+  '/': '<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>',
+  '/esta-semana/': '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>',
+  '/objeto/obras/': '<path d="M3 20h18M5 20V10l7-5 7 5v10"/><path d="M9 20v-6h6v6"/>',
+  '/objeto/bienes/': '<path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>',
+  '/objeto/servicios/': '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+  '/objeto/consultoria/': '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/>',
+  '/adjudicadas/': '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
+  '/rubro/': '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  '/monto/': '<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v2M12 16v2"/>',
+  '/entidad/': '<path d="M3 21h18M4 10h16M12 3l8 4H4z"/><path d="M6 10v8M10 10v8M14 10v8M18 10v8"/>',
+} %}
+{% set LEGALES = [('/acerca/', 'Acerca'), ('/aviso-legal/', 'Aviso legal'), ('/privacidad/', 'Privacidad')] %}
 <!doctype html>
 <html lang="es-PE">
 <head>
+{# "js" activa la interfaz con JavaScript; "intro" muestra la pantalla de entrada al abrir el sitio o al recargar
+   (una vez por visita y no en cada clic; se respeta "reducir movimiento"). Ver _interfaz.html e interfaz.js #}
+<script>(function(d){d.classList.add("js");try{var v=localStorage.getItem("lh-vista");if(v==="lista"||v==="tarjetas")d.setAttribute("data-v",v)}catch(e){}try{var n=performance.getEntriesByType("navigation")[0];if(!matchMedia("(prefers-reduced-motion:reduce)").matches&&(!sessionStorage.getItem("lh-intro")||(n&&n.type==="reload"))){d.classList.add("intro");sessionStorage.setItem("lh-intro","1")}}catch(e){}})(document.documentElement)</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ titulo }}</title>
@@ -9,47 +48,107 @@
 <meta name="robots" content="{{ 'index,follow,max-snippet:-1,max-image-preview:large' if indexable else 'noindex,follow' }}">
 {# 9-nov-2026 fichas, 30-nov todo salvo portada y guías: fuera del índice de Google (castigo a toca.pe); Bing/ChatGPT lo siguen viendo. Ver para_google() en build.py #}
 {% if solo_bing %}<meta name="googlebot" content="noindex,follow">{% endif %}
+<meta name="author" content="{{ creador.nombre }}">
 <meta name="theme-color" content="#14284b">
-<link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="{{ url('/fuentes/inter-400.woff2') }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ url('/fuentes/inter-display-800.woff2') }}" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="{{ url('/favicon.ico') }}" sizes="48x48">
+<link rel="icon" href="{{ url('/icon-192.png') }}" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="{{ url('/apple-touch-icon.png') }}">
 <meta property="og:locale" content="es_PE">
 <meta property="og:site_name" content="{{ marca }}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{{ h1 }}">
 {% if descripcion %}<meta property="og:description" content="{{ descripcion }}">{% endif %}
 <meta property="og:url" content="{{ canonical }}">
-<meta name="google-adsense-account" content="{{ adsense }}">
-<style>{{ css | safe }}</style>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ adsense }}" crossorigin="anonymous"></script>
+<meta property="og:image" content="{{ abs('/og-licitar-hoy.png') }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Licitar Hoy: licitaciones del Estado peruano para tu empresa">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ h1 }}">
+{% if descripcion %}<meta name="twitter:description" content="{{ descripcion }}">{% endif %}
+<meta name="twitter:image" content="{{ abs('/og-licitar-hoy.png') }}">
+<link rel="stylesheet" href="{{ url(css_ruta) }}">
 {% for bloque in ld %}<script type="application/ld+json">{{ ld_json(bloque) | safe }}</script>
 {% endfor %}
+{# Anuncios y visitas: ADSENSE y GOATCOUNTER en build.py (variables LICITAR_ADSENSE / LICITAR_GOATCOUNTER) #}
+{% if adsense %}
+<meta name="google-adsense-account" content="{{ adsense }}">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ adsense }}" crossorigin="anonymous"></script>
+{% endif %}
+{% if goatcounter %}
 <!-- Visitas anónimas, sin cookies (GoatCounter) -->
 <script>window.goatcounter = {path: function (p) { return location.host + p }}</script>
-<script data-goatcounter="https://3b3n3z3r333.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script data-goatcounter="https://{{ goatcounter }}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+{% endif %}
 </head>
 <body>
+<div class="intro-velo" aria-hidden="true"><div class="intro-logo">{{ logo() }}<i></i></div><p class="intro-nombre">Licitar <span>Hoy</span></p><div class="intro-barra"><b></b></div><p class="intro-sub">Licitaciones del Estado, al día</p></div>
+<div class="cargador" aria-hidden="true"><div class="cargador-barra"></div></div>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
+{# Cabecera única: igual en todas las páginas (franja superior, marca, menú, buscador y botón destacado). #}
+<div class="cab-top">
+  <div class="envoltura cab-top-fila">
+    <p><span class="cab-top-larga">Licitaciones del Estado peruano · </span>Actualizado el {{ actualizado_txt }}</p>
+    <p class="cab-top-der"><span class="cab-top-sellos">Gratis · Sin registro · Datos del OECE · </span><a class="cab-top-toca" href="{{ enlace_creador(creador.url, 'franja') }}" rel="noopener">Hecho por <span class="toca-marca">toca<b>.pe</b></span></a></p>
+  </div>
+</div>
 <header class="cab">
+  <span class="cab-avance" aria-hidden="true"></span>
   <div class="envoltura cab-fila">
-    <a class="marca" href="{{ url('/') }}" aria-label="{{ marca }}, inicio"><b>Licitar <span>Hoy</span></b></a>
-    {# La portada y /buscar/ ya tienen el buscador grande justo debajo: no se repite aquí. #}
-    {% if path not in ('/', '/buscar/') %}
-    <form class="cab-buscar" action="{{ url('/buscar/') }}" method="get" role="search">
-      <label class="oculto" for="cab-q">Buscar licitaciones</label>
-      <input id="cab-q" type="search" name="q" placeholder="Buscar licitaciones" autocomplete="off" enterkeyhint="search" maxlength="120">
-      <button type="submit">Buscar</button>
-    </form>
-    {% endif %}
+    <a class="marca" href="{{ url('/') }}" aria-label="{{ marca }}, inicio">{{ logo() }}<b>Licitar <span>Hoy</span></b></a>
     <nav class="cab-nav" aria-label="Principal">
-      <a href="{{ url('/esta-semana/') }}">Esta semana</a>
-      <a href="{{ url('/adjudicadas/') }}">Adjudicadas</a>
-      <a href="{{ url('/objeto/obras/') }}">Obras</a>
-      <a href="{{ url('/objeto/bienes/') }}">Bienes</a>
-      <a href="{{ url('/objeto/servicios/') }}">Servicios</a>
+      {% for ruta, nombre in MENU %}<a href="{{ url(ruta) }}"{% if (ruta == '/' and path == '/') or (ruta != '/' and path.startswith(ruta)) %} aria-current="page"{% endif %}>{{ nombre }}</a>
+      {% endfor %}
     </nav>
+    {# En móvil el menú se desliza: deja visible la sección actual #}
+    <script>(function(){var n=document.querySelector(".cab-nav"),a=n&&n.querySelector("[aria-current]");if(a&&n.scrollWidth>n.clientWidth)n.scrollLeft=a.offsetLeft-n.offsetLeft-16})()</script>
+    <form class="cab-buscar{{ ' cab-buscar-doble' if path in ('/', '/buscar/') }}" action="{{ url('/buscar/') }}" method="get" role="search">
+      <input name="q" type="search" placeholder="Buscar licitaciones" aria-label="Buscar licitaciones" autocomplete="off" enterkeyhint="search" maxlength="120">
+      <button type="submit" aria-label="Buscar"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="m13 13 4.5 4.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+    </form>
+    <a class="cab-cta{% if path.startswith('/adjudicadas/') %} activo{% endif %}" href="{{ url('/adjudicadas/') }}"{% if path.startswith('/adjudicadas/') %} aria-current="page"{% endif %}><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{{ ICONOS['/adjudicadas/']|safe }}</svg>Adjudicadas</a>
+    {# Botones del menú lateral (solo con JS, en celular y tablet) #}
+    <div class="cab-acciones">
+      <button type="button" class="cab-icono cab-lupa" data-abrir-menu="buscar" aria-label="Buscar licitaciones"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m15.5 15.5 4.5 4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+      <button type="button" class="cab-icono cab-hamburguesa" data-abrir-menu aria-controls="cajon" aria-expanded="false" aria-label="Abrir menú"><span></span><span></span><span></span></button>
+    </div>
   </div>
 </header>
+{# Menú lateral: mismo contenido en todas las páginas (listas MENU, MENU_MAS y guías) #}
+<div class="cajon" id="cajon" role="dialog" aria-modal="true" aria-label="Menú" hidden>
+  <div class="cajon-fondo" data-cerrar-menu></div>
+  <div class="cajon-panel">
+    <div class="cajon-cab">
+      <a class="marca" href="{{ url('/') }}" aria-label="{{ marca }}, inicio">{{ logo() }}<b>Licitar <span>Hoy</span></b></a>
+      <button type="button" class="cab-icono" data-cerrar-menu aria-label="Cerrar menú"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="cajon-cuerpo">
+      <form class="cajon-buscar" action="{{ url('/buscar/') }}" method="get" role="search">
+        <input name="q" type="search" placeholder="Ej.: computadoras, Arequipa…" aria-label="Buscar licitaciones" autocomplete="off" enterkeyhint="search" maxlength="120">
+        <button type="submit" aria-label="Buscar"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="m13 13 4.5 4.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+      </form>
+      <nav class="cajon-nav" aria-label="Menú principal">
+        {% for ruta, nombre in MENU + MENU_MAS %}<a href="{{ url(ruta) }}"{% if (ruta == '/' and path == '/') or (ruta != '/' and path.startswith(ruta)) %} aria-current="page"{% endif %}><span class="cajon-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" focusable="false">{{ ICONOS[ruta]|safe }}</svg></span><span class="cajon-txt">{{ nombre }}</span></a>
+        {% endfor %}
+        <details class="cajon-grupo"><summary><span class="cajon-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M9 4h9a2 2 0 0 1 2 2v13a1 1 0 0 1-1 1H9z"/><path d="M9 4H6a2 2 0 0 0-2 2v13a1 1 0 0 0 1 1h4M13 9h4M13 13h4"/></svg></span><span class="cajon-txt">Guías para proveedores</span></summary>
+          {% for g in guias %}<a href="{{ url('/' ~ g.slug ~ '/') }}"{% if path.startswith('/' ~ g.slug ~ '/') %} aria-current="page"{% endif %}>{{ g.h1 }}</a>{% endfor %}
+        </details>
+        <details class="cajon-grupo"><summary><span class="cajon-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><span class="cajon-txt">Por departamento</span></summary>
+          {% for d in departamentos %}<a href="{{ url(d.path) }}"{% if path.startswith(d.path) %} aria-current="page"{% endif %}>{{ d.nombre }}</a>{% endfor %}
+        </details>
+      </nav>
+      <div class="cajon-info">
+        <p class="cajon-etiqueta">Datos al día</p>
+        <p class="cajon-dato"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Actualizado el {{ actualizado_txt }}</p>
+        <p class="cajon-dato"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Gratis, sin registro, datos del OECE</p>
+        <a class="cajon-cta" href="{{ url('/esta-semana/') }}">Ver las que cierran esta semana</a>
+      </div>
+      <p class="cajon-toca">Una herramienta gratuita de <a href="{{ enlace_creador(creador.url, 'menu') }}" rel="noopener"><span class="toca-marca">toca<b>.pe</b></span></a></p>
+    </div>
+  </div>
+</div>
 <main id="contenido" class="envoltura">
 {% if migas and migas|length > 1 %}
 <nav class="migas" aria-label="Migas de pan"><ol>
@@ -60,24 +159,74 @@
 {% endif %}
 {% block contenido %}{% endblock %}
 </main>
-<footer class="pie">
+{# Pie único: igual en todas las páginas. Departamentos, rubros y montos salen de build.py. #}
+<footer class="pz">
   <div class="envoltura">
-    <h2 class="pie-titulo">Licitaciones por departamento</h2>
-    <ul class="pie-deps">
-      {% for d in departamentos %}<li><a href="{{ url(d.path) }}">{{ d.nombre }}</a></li>{% endfor %}
-    </ul>
-    <h2 class="pie-titulo">Por rubro</h2>
-    <p class="pie-links">{% for r in rubros %}{{ ' · ' if not loop.first }}<a href="{{ url(r.path) }}">{{ r.nombre }}</a>{% endfor %}</p>
-    <h2 class="pie-titulo">Por monto</h2>
-    <p class="pie-links">{% for r in rangos %}{{ ' · ' if not loop.first }}<a href="{{ url(r.path) }}">{{ r.nombre }}</a>{% endfor %}</p>
-    <p class="pie-links"><a href="{{ url('/entidad/') }}">Todas las entidades</a> · <a href="{{ url('/departamento/') }}">Todos los departamentos</a> · <a href="{{ url('/rubro/') }}">Todos los rubros</a></p>
-    <p class="pie-fuente">Datos del <a href="{{ fuente_url }}" rel="noopener">{{ fuente }}</a> (licencia <a href="{{ licencia_url }}" rel="noopener license">CC BY 4.0</a>), procesados por {{ marca }} y actualizados el {{ actualizado_txt }}. {{ marca }} no es el OECE ni una entidad del Estado, no cobra y no pide datos personales. Verifica siempre en la ficha oficial.</p>
-    <h2 class="pie-titulo">Guías para proveedores</h2>
-    <p class="pie-links">{% for g in guias %}{{ ' · ' if not loop.first }}<a href="{{ url('/' ~ g.slug ~ '/') }}">{{ g.h1 }}</a>{% endfor %}</p>
-    <p class="pie-links"><a href="{{ url('/acerca/') }}">Acerca</a> · <a href="{{ url('/aviso-legal/') }}">Aviso legal</a> · <a href="{{ url('/privacidad/') }}">Privacidad</a></p>
-    <p><a class="pie-contacto" href="https://toca.pe/#contacto">Contacto</a></p>
+    <section class="pz-cta" aria-label="Licitaciones que cierran consultas pronto">
+      <div class="pz-cta-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg></div>
+      <div class="pz-cta-txt">
+        <p class="pz-cta-tit">Que no se te pase el plazo</p>
+        <p class="pz-cta-sub">Cada día cierran consultas. Revisa las licitaciones que vencen esta semana y prepara tu oferta a tiempo.</p>
+      </div>
+      <p class="pz-cta-btns"><a class="pz-btn" href="{{ url('/esta-semana/') }}">Ver las de esta semana</a><a class="pz-btn pz-btn-borde" href="{{ url('/como-participar-en-una-licitacion/') }}">Cómo participar</a></p>
+    </section>
+
+    <div class="pz-grid">
+      <div class="pz-marca">
+        <a class="marca" href="{{ url('/') }}" aria-label="{{ marca }}, inicio">{{ logo() }}<b>Licitar <span>Hoy</span></b></a>
+        <p class="pz-desc">Licitaciones, concursos y subastas del Estado peruano con monto, plazo de consultas y enlace a la ficha oficial, para pymes y proveedores.</p>
+        <ul class="pz-sellos">
+          <li><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Datos del <a href="{{ fuente_url }}" rel="noopener">OECE (SEACE)</a>, licencia <a href="{{ licencia_url }}" rel="noopener license">CC BY 4.0</a></span></li>
+          <li><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Gratis y sin registro</span></li>
+          <li><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Actualizado el {{ actualizado_txt }}</span></li>
+        </ul>
+        <a class="pz-contacto" href="https://toca.pe/#contacto"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Contacto</a>
+      </div>
+      <details class="pz-grupo" open><summary class="pz-tit">Guías para proveedores</summary>
+        <ul class="pz-lista">{% for g in guias %}<li><a href="{{ url('/' ~ g.slug ~ '/') }}">{{ g.h1 }}</a></li>{% endfor %}</ul>
+      </details>
+      <details class="pz-grupo" open><summary class="pz-tit">Explorar</summary>
+        <ul class="pz-lista">
+          <li><a href="{{ url('/esta-semana/') }}">Cierran consultas esta semana</a></li>
+          <li><a href="{{ url('/adjudicadas/') }}">Adjudicadas: quién ganó</a></li>
+          <li><a href="{{ url('/entidad/') }}">Todas las entidades</a></li>
+          <li><a href="{{ url('/departamento/') }}">Todos los departamentos</a></li>
+          <li><a href="{{ url('/rubro/') }}">Todos los rubros</a></li>
+          {% for r in rangos %}<li><a href="{{ url(r.path) }}">{{ r.nombre }}</a></li>{% endfor %}
+        </ul>
+      </details>
+      <details class="pz-grupo pz-grupo-deps" open><summary class="pz-tit">Por departamento</summary>
+        <ul class="pz-deps">{% for d in departamentos %}<li><a href="{{ url(d.path) }}">{{ d.nombre }}</a></li>{% endfor %}</ul>
+        <a class="pz-mas" href="{{ url('/departamento/') }}">Ver todos los departamentos</a>
+      </details>
+    </div>
+    {% if rubros %}
+    <details class="pz-grupo pz-rubros" open><summary class="pz-tit">Por rubro</summary>
+      <ul class="pz-deps">{% for r in rubros %}<li><a href="{{ url(r.path) }}">{{ r.nombre }}</a></li>{% endfor %}</ul>
+    </details>
+    {% endif %}
+    {# En móvil las listas empiezan plegadas (sin JS se ven todas abiertas) #}
+    <script>if(matchMedia("(max-width:759px)").matches)document.querySelectorAll(".pz-grupo").forEach(function(d){d.open=false})</script>
+
+    {# Quién lo hace (CREADOR y OTRAS_HERRAMIENTAS en build.py) #}
+    <section class="pz-toca" aria-label="Quién hace {{ marca }}">
+      <p class="pz-toca-txt"><a class="pz-toca-marca" href="{{ enlace_creador(creador.url, 'pie') }}" rel="noopener"><span class="toca-marca">toca<b>.pe</b></span></a>
+        <span>{{ marca }} es una herramienta gratuita de {{ creador.nombre }}, {{ creador.que }}.</span></p>
+      <ul class="pz-toca-otras" aria-label="Otras herramientas gratis de {{ creador.nombre }}">
+        {% for nombre, enlace, _ in otras_herramientas %}<li><a href="{{ enlace_creador(enlace, 'pie') }}" rel="noopener">{{ nombre }}</a></li>{% endfor %}
+        <li><a class="pz-toca-ir" href="{{ enlace_creador(creador.contacto, 'pie') }}" rel="noopener">¿Necesitas una web? Cotiza gratis con {{ creador.nombre }} <span aria-hidden="true">→</span></a></li>
+      </ul>
+    </section>
+
+    <div class="pz-legal">
+      <p>Datos del <a href="{{ fuente_url }}" rel="noopener">{{ fuente }}</a> (licencia <a href="{{ licencia_url }}" rel="noopener license">CC BY 4.0</a>), procesados por {{ marca }} y actualizados el {{ actualizado_txt }}. © {{ hoy[:4] }} {{ marca }}, hecho en Perú por <a href="{{ enlace_creador(creador.url, 'legal') }}" rel="noopener">{{ creador.nombre }}</a>. {{ marca }} no es el OECE ni una entidad del Estado, no cobra y no pide datos personales. Verifica siempre en la ficha oficial.</p>
+      <nav class="pz-links" aria-label="Información legal">{% for ruta, nombre in LEGALES %}<a href="{{ url(ruta) }}">{{ nombre }}</a>{% endfor %}</nav>
+    </div>
   </div>
 </footer>
+<a class="arriba" href="#contenido" aria-label="Volver arriba" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="m6 15 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+<script>(function(){var b=document.querySelector(".arriba");if(!b)return;b.hidden=false;var f=function(){b.classList.toggle("arriba-ver",scrollY>innerHeight*1.5)};addEventListener("scroll",f,{passive:true});f();b.addEventListener("click",function(e){e.preventDefault();scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})})})()</script>
 {% block scripts %}{% endblock %}
+{% include "_interfaz.html" %}
 </body>
 </html>

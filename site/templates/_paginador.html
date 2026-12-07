@@ -1,0 +1,19 @@
+{#- Paginador único (listados y portada). base: ruta del listado; la página 1 es la base y la n es base + "pagina/n/".
+    actual_en: ruta a la que apunta la página actual (por defecto, la del listado). -#}
+{% macro paginador(pagina, paginas, base, total=None, por_pagina=None) %}
+{% if paginas > 1 %}
+<nav class="paginacion" aria-label="Páginas">
+  {% if total and por_pagina %}<p class="pag-resumen">Mostrando {{ (pagina - 1) * por_pagina + 1 }}–{{ [pagina * por_pagina, total]|min }} de {{ miles(total) }}</p>{% endif %}
+  <div class="pag-lista">
+  {% if pagina > 1 %}<a class="pag-flecha" rel="prev" href="{{ url(base if pagina == 2 else base ~ 'pagina/' ~ (pagina - 1) ~ '/') }}" aria-label="Página anterior"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>{% endif %}
+  {% for n in range(1, paginas + 1) %}
+    {% if n == 1 or n == paginas or (n - pagina)|abs <= 1 %}
+      {% if n == pagina %}<span aria-current="page">{{ n }}</span>
+      {% else %}<a href="{{ url(base if n == 1 else base ~ 'pagina/' ~ n ~ '/') }}" aria-label="Página {{ n }}">{{ n }}</a>{% endif %}
+    {% elif (n - pagina)|abs == 2 %}<span class="pag-hueco" aria-hidden="true">…</span>{% endif %}
+  {% endfor %}
+  {% if pagina < paginas %}<a class="pag-flecha" rel="next" href="{{ url(base ~ 'pagina/' ~ (pagina + 1) ~ '/') }}" aria-label="Página siguiente"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>{% endif %}
+  </div>
+</nav>
+{% endif %}
+{% endmacro %}

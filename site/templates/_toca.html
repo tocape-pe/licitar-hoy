@@ -1,0 +1,33 @@
+{#- Bloques de toca.pe (quien hace Licitar Hoy). Datos en CREADOR y OTRAS_HERRAMIENTAS de build.py.
+    promo(lugar, tipo): tipo "grande" (portada), "compacta" (licitaciones, listados) o "lateral" (columna de las guías).
+    lugar va en utm_campaign para medir en la analítica de toca.pe desde dónde llega la gente. -#}
+{% macro marca() %}<span class="toca-marca">toca<b>.pe</b></span>{% endmacro %}
+{% macro promo(lugar, tipo='compacta') -%}
+{%- if tipo == 'grande' -%}
+<section class="toca-promo toca-grande" aria-labelledby="toca-tit">
+  <div class="toca-txt">
+    <p class="toca-ceja"><a href="{{ enlace_creador(creador.url, lugar) }}" rel="noopener">{{ marca() }}</a> creó {{ marca_sitio }}</p>
+    <h2 id="toca-tit">¿Tu empresa le vende al Estado? Muéstrala con una web profesional.</h2>
+    <p>{{ marca_sitio }} es una herramienta gratuita de {{ creador.nombre }}, {{ creador.que }}. Diseñamos páginas web, tiendas online con Yape y Plin, marketing digital y CRMs, con precio cerrado en soles y todo a tu nombre.</p>
+    <p class="toca-btns"><a class="toca-btn" href="{{ enlace_creador(creador.contacto, lugar) }}" rel="noopener">Cotiza gratis</a><a class="toca-btn toca-btn-borde" href="{{ enlace_creador(creador.url, lugar) }}" rel="noopener">Conoce {{ creador.nombre }}</a></p>
+  </div>
+  <div class="toca-lado">
+    <ul class="toca-servicios">{% for nombre, enlace in creador.servicios %}<li><a href="{{ enlace_creador(enlace, lugar) }}" rel="noopener"><span class="toca-check" aria-hidden="true"></span>{{ nombre }}</a></li>{% endfor %}</ul>
+    <p class="toca-otras-tit">Otras herramientas gratis de {{ creador.nombre }}</p>
+    <ul class="toca-otras">{% for nombre, enlace, que in otras_herramientas %}<li><a href="{{ enlace_creador(enlace, lugar) }}" rel="noopener"><b>{{ nombre }}</b><span>{{ que }}</span></a></li>{% endfor %}</ul>
+  </div>
+</section>
+{%- elif tipo == 'lateral' -%}
+<div class="toca-promo toca-lateral">
+  <p class="toca-ceja">Hecho por <a href="{{ enlace_creador(creador.url, lugar) }}" rel="noopener">{{ marca() }}</a></p>
+  <p>¿Tienes una empresa? Te hacemos una página web o tienda online, con precio cerrado.</p>
+  <a class="toca-btn" href="{{ enlace_creador(creador.contacto, lugar) }}" rel="noopener">Cotiza gratis</a>
+</div>
+{%- else -%}
+<aside class="toca-promo toca-compacta" aria-label="Quién hace {{ marca_sitio }}">
+  <a class="toca-sello" href="{{ enlace_creador(creador.url, lugar) }}" rel="noopener">{{ marca() }}</a>
+  <p><b>{{ marca_sitio }} es gratis gracias a {{ creador.nombre }}.</b> ¿Tienes una empresa? Te hacemos tu página web o tienda online con precio cerrado en soles.</p>
+  <a class="toca-btn" href="{{ enlace_creador(creador.contacto, lugar) }}" rel="noopener">Cotiza gratis</a>
+</aside>
+{%- endif -%}
+{%- endmacro %}

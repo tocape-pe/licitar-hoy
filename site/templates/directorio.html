@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_toca.html" import promo %}
 {% block contenido %}
 <header class="l-cab">
   <h1>{{ h1 }}</h1>
@@ -8,9 +9,10 @@
 {% for g in grupos %}
 <section class="bloque">
   {% if g.titulo %}<h2>{{ g.titulo }}</h2>{% endif %}
-  <ul class="deps">
+  <ul class="deps{{ ' deps-largo' if path.startswith('/entidad') }}">
     {% for i in g.enlaces %}<li><a href="{{ url(i.path) }}">{{ i.nombre }} <span>{{ miles(i.n) }}</span></a></li>{% endfor %}
   </ul>
 </section>
 {% endfor %}
+{{ promo('directorio') }}
 {% endblock %}

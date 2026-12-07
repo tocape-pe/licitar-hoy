@@ -174,3 +174,44 @@ def test_indice_de_busqueda(tmp_path):
     assert (pub / "buscar.js").exists()
     aviso = next((pub / "licitacion").glob("*1261357/index.html")).read_text(encoding="utf-8")
     assert 'class="cab-buscar"' in aviso and 'action="/buscar/"' in aviso  # buscador en el encabezado
+
+
+def test_relleno():
+    for t in ("HHH", "SSSS", "xxx", "---", "...", "prueba", "ASASAS"):
+        assert T.relleno(t), t
+    for t in ("Lima", "Bienes", "S/ 100", "Adquisición de computadoras", None, "", "2026"):
+        assert not T.relleno(t), t
+
+
+def test_datos_de_relleno_no_se_muestran(tmp_path):
+    base = normalizar(CASOS["1261357"])
+    raro = {**base, "ocid": "ocds-dgv273-seacev3-7777777", "id": "7777777", "nomenclatura": "LP-ABR-77-2026-X-1",
+            "departamento": "HHH", "provincia": "SSSS", "distrito": "---",
+            "items": [{"descripcion": "PRUEBA", "cantidad": None, "unidad": "xxx", "monto": None, "estado": None, "unspsc": None}],
+            "documentos": [{"titulo": "HHH", "url": "https://example.org/b.pdf", "formato": "pdf", "fecha": None}]}
+    data = tmp_path / "avisos.json"
+    data.write_text(json.dumps({"avisos": [base, raro]}), encoding="utf-8")
+    assert B.main(["--data", str(data), "--out", str(tmp_path / "public"), "--hoy", "2026-10-29"]) == 0
+    pub = tmp_path / "public"
+    assert not (pub / "departamento" / "hhh").exists()  # nada de páginas para datos de relleno
+    html = next((pub / "licitacion").glob("*7777777/index.html")).read_text(encoding="utf-8")
+    texto = re.sub(r"<[^>]+>", " ", html)
+    assert "HHH" not in texto and "SSSS" not in texto and "Prueba" not in texto
+
+
+def test_diseno_y_toca(tmp_path):
+    data = tmp_path / "avisos.json"
+    data.write_text(json.dumps({"avisos": [normalizar(r) for r in CASOS.values()]}), encoding="utf-8")
+    assert B.main(["--data", str(data), "--out", str(tmp_path / "public"), "--hoy", "2026-10-29"]) == 0
+    pub = tmp_path / "public"
+    css = list(pub.glob("estilos.*.css"))
+    js = list(pub.glob("interfaz.*.js"))
+    assert len(css) == 1 and len(js) == 1 and (pub / "fuentes" / "inter-400.woff2").exists()
+    for f in pub.rglob("*.html"):
+        html = f.read_text(encoding="utf-8")
+        assert "/" + css[0].name in html and "/" + js[0].name in html, f  # todas con el diseño nuevo
+        assert "utm_source=licitarhoy" in html  # crédito a toca.pe en todas
+    portada = (pub / "index.html").read_text(encoding="utf-8")
+    assert "Cotiza gratis" in portada and "toca-grande" in portada
+    guia = (pub / "como-inscribirse-en-el-rnp" / "index.html").read_text(encoding="utf-8")
+    assert "g-indice" in guia and "g-paso" in guia and "¿Cuánto cuesta inscribirse en el RNP?" in guia

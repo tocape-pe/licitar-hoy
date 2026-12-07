@@ -1,18 +1,25 @@
 {# static/buscar.js arma este mismo marcado para los resultados: si cambia aquí, cambiar allá. #}
+{% macro vistas(id, texto='') %}
+<div class="vistas" data-vista-para="{{ id }}">
+  {% if texto %}<p class="vistas-txt">{{ texto }}</p>{% endif %}
+  <div class="vistas-botones" role="group" aria-label="Ver como">
+    <button type="button" data-v="lista" aria-pressed="false" title="Ver como lista"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span>Lista</span></button>
+    <button type="button" data-v="tarjetas" aria-pressed="false" title="Ver como tarjetas"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg><span>Tarjetas</span></button>
+  </div>
+</div>
+{% endmacro %}
 {% macro tarjeta(a, mostrar_lugar=True, nivel=3) %}
 <article class="tarjeta{{ ' cerrada' if a.cerrado }}">
   <p class="t-entidad">{{ a.entidad_txt }}</p>
-  <h{{ nivel }} class="t-que"><a href="{{ url(a.path) }}">{{ a.que[:1]|upper }}{{ a.que[1:] }}</a></h{{ nivel }}>
+  <h{{ nivel }} class="t-cargo t-que"><a href="{{ url(a.path) }}">{{ a.que[:1]|upper }}{{ a.que[1:] }}</a></h{{ nivel }}>
   <p class="t-datos">
-    {% if a.monto_txt %}<strong class="t-monto">{{ a.monto_txt }}</strong>{% else %}<span class="t-monto t-sin">Monto no publicado</span>{% endif %}
-    <span class="t-tipo">{{ a.objeto or 'Contratación' }} · {{ a.tipo }}</span>
+    {% if a.monto_txt %}<strong class="t-sueldo t-monto">{{ a.monto_txt }}</strong>{% else %}<span class="t-sueldo t-monto t-sin">Monto no publicado</span>{% endif %}
+    <span class="t-tipo">{{ a.objeto or 'Contratación' }}{{ ' · ' ~ a.tipo if a.tipo }}</span>
     {% if mostrar_lugar %}<span class="t-lugar">{{ a.dep_txt }}</span>{% endif %}
-  </p>
-  {% if a.cerrado and a.adjudicaciones_txt %}<p class="t-ganador">Buena pro: <strong>{{ a.adjudicaciones_txt[0].proveedor_txt }}</strong>{% if a.adjudicaciones_txt[0].monto_txt %} · {{ a.adjudicaciones_txt[0].monto_txt }}{% endif %}</p>{% endif %}
-  <p class="t-plazo">
     {% if a.consultas_txt and not a.cerrado %}<time class="t-cierre{{ ' urgente' if a.urgente }}" datetime="{{ a.consultas_fin[:10] }}">{{ a.consultas_txt }}</time>{% endif %}
     {% if a.segunda %}<span class="t-chip">{{ a.convocatoria_n }}.ª convocatoria</span>{% endif %}
   </p>
-  <span class="t-ver" aria-hidden="true">{{ a.nomenclatura }}</span>
+  {% if a.cerrado and a.adjudicaciones_txt %}<p class="t-ganador">Buena pro: <strong>{{ a.adjudicaciones_txt[0].proveedor_txt }}</strong>{% if a.adjudicaciones_txt[0].monto_txt %} · {{ a.adjudicaciones_txt[0].monto_txt }}{% endif %}</p>{% endif %}
+  <span class="t-ver" aria-hidden="true"><span class="t-nomen">{{ a.nomenclatura }}</span></span>
 </article>
 {% endmacro %}

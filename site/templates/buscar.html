@@ -1,15 +1,28 @@
 {% extends "base.html" %}
 {% from "_buscador.html" import buscador %}
+{% from "_tarjeta.html" import vistas %}
 {% block contenido %}
-<header class="l-cab">
+<header class="l-cab b-cab">
   <h1>{{ h1 }}</h1>
-  <p class="l-act">Entre las {{ miles(total_vigentes) }} licitaciones vigentes, actualizadas el {{ actualizado_txt }}. Ordenadas por fecha límite de consultas.</p>
+  <p class="l-intro">Entre las {{ miles(total_vigentes) }} licitaciones vigentes. Ordenadas por fecha límite de consultas.</p>
+  {{ buscador('pagina', indice_url) }}
+  <p class="l-act">Actualizado el {{ actualizado_txt }}</p>
 </header>
-{{ buscador('pagina', indice_url) }}
 <section class="b-zona" id="b-zona" aria-label="Resultados">
-  <p class="b-estado" id="b-estado" role="status" aria-live="polite"></p>
-  <div class="rejilla" id="b-resultados" data-nivel="2"></div>
-  <p class="mas" id="b-mas" hidden><button class="b-boton b-mas" type="button">Mostrar más resultados</button></p>
+  <div class="b-barra"><p class="b-estado" id="b-estado" role="status" aria-live="polite"></p>{{ vistas('b-resultados') }}</div>
+  <div class="rejilla" id="b-resultados" data-nivel="2" data-vista="tarjetas"></div>
+  <p class="mas mas-centro" id="b-mas" hidden><button class="b-boton b-mas" type="button">Mostrar más resultados</button></p>
+</section>
+<section class="b-ideas" id="b-ideas" aria-labelledby="b-ideas-tit">
+  <h2 id="b-ideas-tit">¿No sabes por dónde empezar?</h2>
+  <div class="b-ideas-grid">
+    <a href="{{ url('/esta-semana/') }}"><b>Cierran esta semana</b><span>Las más urgentes, por fecha límite</span></a>
+    <a href="{{ url('/objeto/') }}"><b>Por tipo</b><span>Bienes, servicios, obras y consultorías</span></a>
+    <a href="{{ url('/departamento/') }}"><b>Por departamento</b><span>Lo que se compra en tu región</span></a>
+    <a href="{{ url('/rubro/') }}"><b>Por rubro</b><span>Construcción, tecnología, salud…</span></a>
+    <a href="{{ url('/entidad/') }}"><b>Por entidad</b><span>Municipalidades, hospitales, ministerios</span></a>
+    <a href="{{ url('/adjudicadas/') }}"><b>Adjudicadas</b><span>Quién ganó y por cuánto</span></a>
+  </div>
 </section>
 <noscript><p class="vacio">El buscador necesita JavaScript. También puedes ver las licitaciones <a href="{{ url('/departamento/') }}">por departamento</a>, <a href="{{ url('/rubro/') }}">por rubro</a> o <a href="{{ url('/objeto/') }}">por tipo</a>.</p></noscript>
 {% endblock %}

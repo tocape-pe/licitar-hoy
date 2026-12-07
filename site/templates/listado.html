@@ -1,31 +1,33 @@
 {% extends "base.html" %}
-{% from "_tarjeta.html" import tarjeta %}
+{% from "_tarjeta.html" import tarjeta, vistas %}
+{% from "_paginador.html" import paginador %}
+{% from "_toca.html" import promo %}
 {% block contenido %}
 <header class="l-cab">
   <h1>{{ h1 }}{% if pagina > 1 %} <span class="l-pag">(página {{ pagina }})</span>{% endif %}</h1>
   {% if pagina == 1 %}
-  {% if extra.tipo == 'adjudicadas' %}<p class="l-resumen">{{ plural(resumen.n, 'licitación adjudicada', 'licitaciones adjudicadas') }} en los últimos dos meses</p>{% else %}
-  <p class="l-resumen">{{ plural(resumen.n, 'licitación vigente', 'licitaciones vigentes') }}{% if resumen.semana %} · <strong>{{ plural(resumen.semana, 'cierra', 'cierran') }} consultas esta semana</strong>{% endif %}{% if resumen.suma_txt %} · {{ resumen.suma_txt }} en montos publicados{% endif %}</p>{% endif %}
+  {% if extra.tipo == 'adjudicadas' %}<p class="l-resumen">{{ plural(resumen.n, 'licitación adjudicada', 'licitaciones adjudicadas') }} en los últimos dos meses</p>
+  {% else %}
+  <p class="l-resumen oculto">{{ plural(resumen.n, 'licitación vigente', 'licitaciones vigentes') }}{% if resumen.semana %} · {{ plural(resumen.semana, 'cierra', 'cierran') }} consultas esta semana{% endif %}{% if resumen.suma_txt %} · {{ resumen.suma_txt }} en montos publicados{% endif %}</p>
+  <ul class="l-cifras" aria-hidden="true">
+    <li><b>{{ miles(resumen.n) }}</b><span>{{ 'vigente' if resumen.n == 1 else 'vigentes' }}</span></li>
+    {% if resumen.semana %}<li class="l-cifra-aviso"><b>{{ miles(resumen.semana) }}</b><span>{{ 'cierra' if resumen.semana == 1 else 'cierran' }} consultas esta semana</span></li>{% endif %}
+    {% if resumen.suma_txt %}<li class="l-cifra-dato"><b>{{ resumen.suma_txt }}</b><span>en montos publicados</span></li>{% endif %}
+  </ul>
+  {% endif %}
   {% if intro %}<p class="l-intro">{{ intro }}</p>{% endif %}
   {% endif %}
   <p class="l-act">Actualizado el {{ actualizado_txt }}. {{ 'Ordenadas por fecha de buena pro, de la más reciente.' if extra.tipo == 'adjudicadas' else 'Ordenadas por fecha límite de consultas.' }}</p>
 </header>
 {% if avisos %}
-<div class="rejilla">
+{{ vistas('r-lista', 'Mostrando ' ~ ((pagina - 1) * por_pagina + 1) ~ '–' ~ ((pagina - 1) * por_pagina + avisos|length) ~ ' de ' ~ miles(total)) }}
+<div class="rejilla" id="r-lista" data-vista="tarjetas">
   {% for a in avisos %}{{ tarjeta(a, mostrar_lugar=extra.tipo != 'departamento', nivel=2) }}{% endfor %}
 </div>
 {% else %}
 <p class="vacio">Hoy no hay licitaciones vigentes aquí. Revisa <a href="{{ url('/esta-semana/') }}">las que cierran esta semana</a> en todo el país.</p>
 {% endif %}
-{% if paginas > 1 %}
-<nav class="paginacion" aria-label="Páginas">
-  {% for n in range(1, paginas + 1) %}
-    {% if n == pagina %}<span aria-current="page">{{ n }}</span>
-    {% elif n == 1 or n == paginas or (n - pagina)|abs <= 2 %}<a href="{{ url(base_listado if n == 1 else base_listado ~ 'pagina/' ~ n ~ '/') }}">{{ n }}</a>
-    {% elif (n - pagina)|abs == 3 %}<span class="pag-hueco">…</span>{% endif %}
-  {% endfor %}
-</nav>
-{% endif %}
+{{ paginador(pagina, paginas, base_listado, total, por_pagina) }}
 {% if pagina == 1 and extra.por_dep %}
 <section class="bloque">
   <h2>{{ extra.titulo_por_dep }}</h2>
@@ -42,4 +44,5 @@
   </ul>
 </section>
 {% endif %}
+{{ promo('listado') }}
 {% endblock %}

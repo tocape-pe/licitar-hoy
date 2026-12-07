@@ -1,18 +1,30 @@
 {% extends "base.html" %}
 {% from "_tarjeta.html" import tarjeta %}
+{% from "_toca.html" import promo %}
 {% block contenido %}
-<article class="aviso">
+<article class="oferta aviso">
   {% if a.cerrado %}
-  <p class="aviso-cerrado">Este procedimiento ya no está en convocatoria{% if a.estado %}: figura como <strong>{{ a.estado|lower }}</strong>{% endif %}. Se conserva como referencia.</p>
+  <p class="aviso-cerrada" role="status">Este procedimiento ya no está en convocatoria{% if a.estado %}: figura como <strong>{{ a.estado|lower }}</strong>{% endif %}. Se conserva como referencia.</p>
   {% endif %}
-  <p class="a-entidad">{% if entidad_indexable.get(a.entidad_slug) and not a.cerrado %}<a href="{{ url('/entidad/' ~ a.entidad_slug ~ '/') }}">{{ a.entidad_txt }}</a>{% else %}{{ a.entidad_txt }}{% endif %}</p>
-  <h1{% if h1|length > 90 %} class="h1-largo"{% endif %}>{{ h1 }}</h1>
+  <header class="o-cab">
+    <p class="o-entidad">{% if entidad_indexable.get(a.entidad_slug) and not a.cerrado %}<a href="{{ url('/entidad/' ~ a.entidad_slug ~ '/') }}">{{ a.entidad_txt }}</a>{% else %}{{ a.entidad_txt }}{% endif %}</p>
+    <h1{% if h1|length > 90 %} class="h1-largo"{% endif %}>{{ h1 }}</h1>
+    <ul class="o-chips">
+      <li>{{ a.objeto or 'Contratación' }}</li>
+      {% if a.tipo %}<li>{{ a.tipo }}</li>{% endif %}
+      <li class="o-chip-lugar">{{ a.dep_txt }}</li>
+      {% if a.publicado %}<li>Publicada el {{ fecha_corta(a.publicado) }}</li>{% endif %}
+      {% if a.segunda %}<li class="o-chip-aviso">{{ a.convocatoria_n }}.ª convocatoria</li>{% endif %}
+    </ul>
+    {% if a.cerrado and a.adjudicaciones_txt %}{% set g = a.adjudicaciones_txt[0] %}
+    <p class="a-ganador"><span>Buena pro</span><strong>{{ g.proveedor_txt }}</strong>{% if g.ruc %} <small>RUC {{ g.ruc }}</small>{% endif %}{% if g.monto_txt %} <b>{{ g.monto_txt }}</b>{% endif %}{% if a.adjudicaciones_txt|length > 1 %} <small>y {{ plural(a.adjudicaciones_txt|length - 1, 'adjudicación más', 'adjudicaciones más') }} (abajo)</small>{% endif %}</p>
+    {% endif %}
+  </header>
 
-  {% if a.cerrado and a.adjudicaciones_txt %}{% set g = a.adjudicaciones_txt[0] %}
-  <p class="a-ganador"><span>Buena pro</span><strong>{{ g.proveedor_txt }}</strong>{% if g.ruc %} <small>RUC {{ g.ruc }}</small>{% endif %}{% if g.monto_txt %} <b>{{ g.monto_txt }}</b>{% endif %}{% if a.adjudicaciones_txt|length > 1 %} <small>y {{ plural(a.adjudicaciones_txt|length - 1, 'adjudicación más', 'adjudicaciones más') }} (abajo)</small>{% endif %}</p>
-  {% endif %}
-  <dl class="a-claves">
-    <div><dt>Monto</dt><dd class="a-monto">{{ a.monto_txt or 'No publicado' }}</dd></div>
+  {# En computadora este panel queda fijo a la derecha mientras se lee el detalle #}
+  <div class="o-panel">
+  <dl class="o-claves a-claves">
+    <div><dt>Monto</dt><dd class="o-sueldo a-monto{{ ' o-sin' if not a.monto_txt }}">{{ a.monto_txt or 'No publicado' }}</dd></div>
     <div><dt>Consultas y observaciones</dt><dd>{% if a.consultas_fin %}{% if a.dias is not none and a.dias >= 0 %}<time class="a-cierre{{ ' urgente' if a.urgente }}" datetime="{{ a.consultas_fin[:10] }}">{{ a.consultas_txt }}</time>{% else %}Cerraron el {{ fecha_larga(a.consultas_fin) }}{% endif %}{% else %}Sin plazo en los datos abiertos{% endif %}</dd></div>
     <div><dt>Objeto</dt><dd>{{ a.objeto or 'No indicado' }}</dd></div>
     <div><dt>Departamento de la entidad</dt><dd>{{ a.lugar_txt }}</dd></div>
@@ -20,21 +32,30 @@
     <div><dt>Nomenclatura</dt><dd class="a-nomen">{{ a.nomenclatura }}</dd></div>
   </dl>
 
+  <div class="o-cta a-cta">{% if a.bases %}<a class="boton" href="{{ a.bases.url }}" rel="noopener nofollow">Descargar {{ (a.bases.titulo or 'las bases')|lower }}{% if a.bases.formato %} ({{ a.bases.formato|upper }}){% endif %}</a>{% endif %}<a class="boton{{ ' boton-2' if a.bases }}" href="{{ a.url }}" rel="noopener">Ver la ficha oficial en el OECE</a>
+  {% if not a.cerrado %}<span class="o-cta-nota a-cta-nota">Para participar, regístrate en el <a href="{{ seace_url }}" rel="noopener">SEACE</a> con tu usuario del RNP antes de que cierre el registro de participantes. ¿Primera vez? <a href="{{ url('/como-participar-en-una-licitacion/') }}">Cómo participar paso a paso</a>.</span>{% endif %}</div>
+  {% if not a.cerrado %}
+  {# Barra fija en celular: la ficha oficial siempre a mano mientras se lee el detalle #}
+  <div class="o-barra">
+    <p><b>{{ a.monto_txt or 'Monto no publicado' }}</b>{% if a.consultas_txt %}<span>{{ a.consultas_txt }}</span>{% endif %}</p>
+    <a class="o-barra-btn" href="{{ a.bases.url if a.bases else a.url }}" rel="noopener{{ ' nofollow' if a.bases }}">{{ 'Bases' if a.bases else 'Ver ficha' }}</a>
+  </div>
+  {% endif %}
+  </div>
+
+  <div class="o-cuerpo">
   {% if a.segunda %}<p class="a-nota"><strong>{{ a.convocatoria_n }}.ª convocatoria:</strong> el número final de la nomenclatura indica que la convocatoria anterior no llegó a contratarse.</p>{% endif %}
   {% if a.reemplaza %}<p class="a-nota"><strong>Relanzada:</strong> la entidad volvió a convocar este mismo procedimiento con otro registro; el anterior figura como anulado o sin efecto.</p>{% endif %}
 
-  <p class="a-cta">{% if a.bases %}<a class="boton" href="{{ a.bases.url }}" rel="noopener nofollow">Descargar {{ (a.bases.titulo or 'las bases')|lower }}{% if a.bases.formato %} ({{ a.bases.formato|upper }}){% endif %}</a> {% endif %}<a class="boton{{ ' boton-2' if a.bases }}" href="{{ a.url }}" rel="noopener">Ver la ficha oficial en el OECE</a>
-  {% if not a.cerrado %}<span class="a-cta-nota">Para participar, regístrate en el <a href="{{ seace_url }}" rel="noopener">SEACE</a> con tu usuario del RNP antes de que cierre el registro de participantes. ¿Primera vez? <a href="{{ url('/como-participar-en-una-licitacion/') }}">Cómo participar paso a paso</a>.</span>{% endif %}</p>
-
-  <section class="a-seccion">
+  <section class="o-seccion a-seccion">
     <h2>Qué se contrata</h2>
-    <p>{{ a.descripcion_txt }}</p>
+    <p class="a-desc">{{ a.descripcion_txt }}</p>
     {% if a.items_txt %}
     {% if not a.item_repite %}<h3 class="a-items-tit">{{ plural(a.items_txt|length, 'ítem', 'ítems') }}</h3>{% endif %}
     <ol class="a-items">
       {% for i in a.items_txt %}
       <li>
-        {% if not a.item_repite %}<p class="a-item-que">{{ i.descripcion_txt }}</p>{% endif %}
+        {% if not a.item_repite %}<p class="a-item-que">{{ i.descripcion_txt or 'Ítem sin descripción en los datos abiertos; revisa las bases.' }}</p>{% endif %}
         <p class="a-item-datos">{% if i.cantidad_txt %}<span>Cantidad: <strong>{{ i.cantidad_txt }}</strong></span>{% endif %}<span>Monto: <strong>{{ i.monto_txt or 'no publicado' }}</strong></span>{% if i.estado %}<span>Estado: <strong>{{ i.estado|capitalize }}</strong></span>{% endif %}</p>
       </li>
       {% endfor %}
@@ -42,7 +63,7 @@
     {% endif %}
   </section>
 
-  <section class="a-seccion">
+  <section class="o-seccion a-seccion">
     <h2>Fechas</h2>
     <dl class="a-fechas">
       <div><dt>Convocatoria</dt><dd>{{ fecha_larga(a.publicado) or 'No indicada' }}</dd></div>
@@ -51,8 +72,20 @@
     </dl>
   </section>
 
+  {% if not a.cerrado %}
+  <section class="o-seccion">
+    <h2>Cómo participar</h2>
+    <ol class="o-pasos">
+      <li>Descarga las bases{{ ' (arriba)' if a.bases }} o ábrelas desde la <a href="{{ a.url }}" rel="noopener">ficha oficial</a> y revisa los requisitos y el cronograma.</li>
+      <li>Regístrate como participante en el <a href="{{ seace_url }}" rel="noopener">SEACE</a> con tu usuario del RNP, dentro del plazo del cronograma.</li>
+      <li>{% if a.consultas_fin and a.dias is not none and a.dias >= 0 %}Envía tus consultas u observaciones hasta el {{ fecha_larga(a.consultas_fin) }} y luego{% else %}Luego{% endif %} presenta tu oferta en la fecha que indica el cronograma.</li>
+    </ol>
+    <p>¿Primera vez? <a href="{{ url('/como-participar-en-una-licitacion/') }}">Mira cómo participar paso a paso</a>.</p>
+  </section>
+  {% endif %}
+
   {% if a.documentos %}
-  <section class="a-seccion">
+  <section class="o-seccion a-seccion">
     <h2>Documentos</h2>
     <ul class="a-docs">
       {% for d in a.documentos %}<li><a href="{{ d.url }}" rel="noopener nofollow">{{ d.titulo or 'Documento' }}</a>{% if d.formato %} <small>({{ d.formato|upper }}{% if d.fecha %}, {{ fecha_corta(d.fecha) }}{% endif %})</small>{% endif %}</li>{% endfor %}
@@ -61,20 +94,22 @@
   {% endif %}
 
   {% if a.adjudicaciones_txt %}
-  <section class="a-seccion">
+  <section class="o-seccion a-seccion">
     <h2>Resultado</h2>
-    <ul class="a-docs">
+    <ul class="a-docs a-resultado">
       {% for x in a.adjudicaciones_txt %}<li><strong>{{ x.proveedor_txt }}</strong>{% if x.ruc %} (RUC {{ x.ruc }}){% endif %}{% if x.monto_txt %}: {{ x.monto_txt }}{% endif %}{% if x.fecha %}, {{ fecha_larga(x.fecha) }}{% endif %}</li>{% endfor %}
     </ul>
     {% if a.postores %}<p>Se presentaron {{ plural(a.postores, 'postor', 'postores') }}.</p>{% endif %}
   </section>
   {% endif %}
 
-  <aside class="a-confianza">
+  <aside class="o-confianza a-confianza">
     <p>Participar en una licitación del Estado no cuesta nada más allá de los requisitos de las bases. Nadie puede "asegurarte" la buena pro a cambio de dinero. {{ marca }} no es el OECE ni la entidad convocante. ¿Ves un error? <a href="{{ reportar(a) }}">Avísanos</a>.</p>
   </aside>
-  <p class="a-fuente">Fuente: <a href="{{ a.url }}" rel="noopener">{{ fuente }}</a>, licencia CC BY 4.0. Datos al {{ fecha_larga(a.version) }}.</p>
+  <p class="o-fuente a-fuente">Fuente: <a href="{{ a.url }}" rel="noopener">{{ fuente }}</a>, licencia CC BY 4.0. Datos al {{ fecha_larga(a.version) }}.</p>
+  </div>
 </article>
+{{ promo('licitacion') }}
 
 {% if misma_entidad %}
 <section class="bloque">
@@ -88,4 +123,13 @@
   <div class="rejilla">{% for x in similares %}{{ tarjeta(x) }}{% endfor %}</div>
 </section>
 {% endif %}
+<nav class="bloque" aria-label="Más licitaciones">
+  <ul class="mas-chips">
+    {# solo enlaces a páginas que existen hoy (con licitaciones vigentes) #}
+    {% for d in departamentos if d.slug == a.dep_slug %}<li><a href="{{ url(d.path) }}">Más licitaciones en {{ d.nombre }}</a></li>{% endfor %}
+    {% for o in objetos if o.nombre == a.objeto and o.n %}<li><a href="{{ url(o.path) }}">{{ o.titulo }}</a></li>{% endfor %}
+    {% for r in rubros if r.slug in a.rubros %}<li><a href="{{ url(r.path) }}">{{ r.nombre }}</a></li>{% endfor %}
+    <li><a href="{{ url('/esta-semana/') }}">Cierran esta semana</a></li>
+  </ul>
+</nav>
 {% endblock %}

@@ -1,77 +1,141 @@
 {% extends "base.html" %}
-{% from "_tarjeta.html" import tarjeta %}
+{% from "_tarjeta.html" import tarjeta, vistas %}
 {% from "_buscador.html" import buscador %}
+{% from "_toca.html" import promo %}
+{# Resumen corto de cada guía en la portada (si falta, se usa la descripción de INFO en build.py) #}
+{% set GUIA_CORTA = {
+  'como-inscribirse-en-el-rnp': 'Requisitos, costo y pasos con tu RUC.',
+  'como-ser-proveedor-del-estado': 'Lo que necesitas para venderle al Estado.',
+  'como-participar-en-una-licitacion': 'De las bases a la buena pro, siendo pyme.',
+  'etapas-de-una-licitacion': 'Consultas, bases integradas, ofertas y buena pro.',
+  'glosario': 'Los términos de las contrataciones, en una línea.',
+} %}
 {% block contenido %}
 <section class="heroe">
-  <h1>{{ h1 }}</h1>
-  <p class="heroe-sub">Hoy hay <strong>{{ miles(total_vigentes) }} licitaciones del Estado vigentes</strong> en el Perú; <strong>{{ miles(n_semana) }}</strong> cierran consultas en los próximos 7 días.</p>
-  {{ buscador('portada', indice_url) }}
+  <div class="heroe-grid">
+    <div class="heroe-in">
+      <p class="ceja">Compras del Estado · Datos del OECE</p>
+      <h1>Licitaciones en Perú <span>para tu empresa</span></h1>
+      <p class="heroe-sub">Hoy hay <strong>{{ miles(total_vigentes) }} licitaciones del Estado vigentes</strong> en el Perú; <strong>{{ miles(n_semana) }}</strong> cierran consultas en los próximos 7 días.</p>
+      {{ buscador('portada', indice_url) }}
+      <div class="populares">
+        <p>Por tipo:</p>
+        <ul class="atajos" aria-label="Licitaciones por tipo">
+          {% for o in objetos %}{% if o.n %}<li><a href="{{ url(o.path) }}">{{ o.nombre }} <span>{{ miles(o.n) }}</span></a></li>{% endif %}{% endfor %}
+        </ul>
+      </div>
+    </div>
+    <aside class="panel" aria-label="Resumen de hoy">
+      <p class="panel-tit">Hoy en el Estado</p>
+      <ul class="cifras">
+        <li><b>{{ miles(total_vigentes) }}</b> licitaciones vigentes</li>
+        <li><b>{{ miles(total_entidades) }}</b> entidades públicas</li>
+        {% if n_hoy %}<li class="cifra-alerta"><a href="{{ url('/esta-semana/') }}"><b>{{ miles(n_hoy) }}</b> {{ 'cierra' if n_hoy == 1 else 'cierran' }} consultas hoy →</a></li>
+        {% else %}<li><a href="{{ url('/esta-semana/') }}"><b>{{ miles(n_semana) }}</b> cierran esta semana →</a></li>{% endif %}
+        <li><a href="{{ url('/adjudicadas/') }}"><b>{{ miles(n_adjudicadas) }}</b> adjudicadas: quién ganó →</a></li>
+      </ul>
+      {% if resumen.suma_txt %}<p class="panel-monto"><span>Montos publicados</span><b>{{ resumen.suma_txt }}</b></p>{% endif %}
+      <p class="panel-pie">Actualizado el {{ actualizado_txt }}</p>
+    </aside>
+  </div>
   <section class="b-zona" id="b-zona" aria-labelledby="b-titulo" hidden>
     <h2 id="b-titulo">Resultados de tu búsqueda</h2>
     <p class="b-estado" id="b-estado" role="status" aria-live="polite"></p>
-    <div class="rejilla" id="b-resultados" data-nivel="3"></div>
+    <div class="rejilla" id="b-resultados" data-nivel="3" data-vista="tarjetas"></div>
     <p class="mas" id="b-mas" hidden><a href="{{ url('/buscar/') }}">Ver todos los resultados</a></p>
   </section>
-  <ul class="atajos">
-    {% for o in objetos %}{% if o.n %}<li><a href="{{ url(o.path) }}">{{ o.nombre }} <span>{{ miles(o.n) }}</span></a></li>{% endif %}{% endfor %}
-  </ul>
-  <p class="heroe-texto">Licitaciones públicas, concursos y subastas de todo el Perú: municipalidades, gobiernos regionales, hospitales y ministerios, tomadas de los datos abiertos del OECE (SEACE) y actualizadas cada día. Cada una enlaza a su ficha oficial. Para participar necesitas estar inscrito en el RNP y registrarte en el SEACE dentro del plazo.</p>
 </section>
 
+<ul class="ventajas" aria-label="Por qué usar {{ marca }}">
+  <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3zm-1.2 14.2-3.5-3.5 1.4-1.4 2.1 2.1 4.9-4.9 1.4 1.4-6.3 6.3z"/></svg><div><b>Datos oficiales</b><span>Del SEACE, por los datos abiertos del OECE.</span></div></li>
+  <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21.4 11.6l-9-9A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7c0 .6.2 1.1.6 1.4l9 9a2 2 0 0 0 2.8 0l7-7a2 2 0 0 0 0-2.8zM6.5 8a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg><div><b>Gratis y sin registro</b><span>No cobramos ni pedimos datos personales.</span></div></li>
+  <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V9h14v11zM7 11h5v5H7z"/></svg><div><b>Plazo claro</b><span>Ordenadas por la fecha límite de consultas.</span></div></li>
+</ul>
+
 <section class="bloque">
-  <h2>Cierran consultas esta semana</h2>
+  <div class="sec-cab">
+    <div><p class="ceja">Primera fecha límite</p><h2>Cierran consultas esta semana</h2></div>
+    <a class="sec-mas" href="{{ url('/esta-semana/') }}">Ver las {{ miles(n_semana) }}</a>
+  </div>
   <p class="bloque-nota">La primera fecha límite de cada procedimiento. Después vienen la integración de bases y la presentación de ofertas: esas fechas están en el cronograma de la ficha oficial.</p>
-  <div class="rejilla">
+  {% if semana %}
+  {{ vistas('r-semana', 'Mostrando ' ~ semana|length ~ ' de ' ~ miles(n_semana) ~ ', las más urgentes primero') }}
+  <div class="rejilla" id="r-semana" data-vista="lista">
     {% for a in semana %}{{ tarjeta(a) }}{% endfor %}
   </div>
-  {% if n_semana > semana|length %}<p class="mas"><a href="{{ url('/esta-semana/') }}">Ver las {{ miles(n_semana) }} que cierran esta semana</a></p>{% endif %}
+  {% else %}
+  <p class="vacio">Esta semana no cierra consultas ninguna licitación. Mira <a href="{{ url('/objeto/') }}">todas por tipo</a> o <a href="{{ url('/departamento/') }}">por departamento</a>.</p>
+  {% endif %}
+  {% if n_semana > semana|length %}<p class="mas mas-centro"><a href="{{ url('/esta-semana/') }}">Ver las {{ miles(n_semana) }} que cierran esta semana</a></p>{% endif %}
 </section>
 
 <section class="bloque">
-  <h2>Quién ganó: licitaciones adjudicadas</h2>
-  <p class="bloque-nota">Ganador, RUC y monto de los procedimientos con buena pro de los últimos dos meses. Gratis y sin cuenta.</p>
-  <p class="mas"><a href="{{ url('/adjudicadas/') }}">Ver las licitaciones adjudicadas</a></p>
+  <div class="sec-cab">
+    <div><p class="ceja">Encuentra la tuya</p><h2>Explora licitaciones</h2></div>
+  </div>
+  <div class="explora">
+    <article class="ex-card">
+      <h3>Licitaciones por rubro</h3>
+      <ul class="chips">{% for r in rubros %}<li><a href="{{ url(r.path) }}">{{ r.nombre }} <small>{{ miles(r.n) }}</small></a></li>{% endfor %}</ul>
+      <p class="mas"><a href="{{ url('/rubro/') }}">Ver todos los rubros</a></p>
+    </article>
+    <article class="ex-card">
+      <h3>Licitaciones por monto publicado</h3>
+      <ul class="chips">{% for r in rangos %}<li><a href="{{ url(r.path) }}">{{ r.nombre }} <small>{{ miles(r.n) }}</small></a></li>{% endfor %}</ul>
+      <p>Muchas licitaciones de bienes y servicios no publican su monto en los datos abiertos; esas no aparecen aquí.</p>
+      <p class="mas"><a href="{{ url('/entidad/') }}">Ver por entidad</a></p>
+    </article>
+    <article class="ex-card ex-card-destacada">
+      <h3>Quién ganó: licitaciones adjudicadas</h3>
+      <p>Ganador, RUC y monto de los procedimientos con buena pro de los últimos dos meses. Gratis y sin cuenta.</p>
+      <p class="ex-cifra"><b>{{ miles(n_adjudicadas) }}</b> con buena pro</p>
+      <p class="mas"><a href="{{ url('/adjudicadas/') }}">Ver las licitaciones adjudicadas</a></p>
+    </article>
+  </div>
 </section>
 
 <section class="bloque">
-  <h2>¿Primera vez vendiéndole al Estado?</h2>
-  <ul class="deps">
-    {% for g in guias %}<li><a href="{{ url('/' ~ g.slug ~ '/') }}">{{ g.h1 }}</a></li>{% endfor %}
-  </ul>
+  <div class="sec-cab">
+    <div><p class="ceja">Paso a paso</p><h2>¿Primera vez vendiéndole al Estado?</h2></div>
+  </div>
+  <ol class="guias guias-lic">
+    {% for g in guias %}<li><a href="{{ url('/' ~ g.slug ~ '/') }}"><b>{{ g.h1 }}</b><span>{{ GUIA_CORTA.get(g.slug, g.desc) }}</span></a></li>{% endfor %}
+  </ol>
 </section>
 
-<section class="bloque">
-  <h2>Licitaciones por rubro</h2>
-  <ul class="deps">
-    {% for r in rubros %}<li><a href="{{ url(r.path) }}">{{ r.nombre }} <span>{{ miles(r.n) }}</span></a></li>{% endfor %}
-  </ul>
-</section>
+{{ promo('portada', 'grande') }}
 
 <section class="bloque">
-  <h2>Licitaciones por departamento</h2>
+  <div class="sec-cab">
+    <div><p class="ceja">Todo el Perú</p><h2>Licitaciones por departamento</h2></div>
+    <a class="sec-mas" href="{{ url('/departamento/') }}">Ver todos</a>
+  </div>
   <ul class="deps">
     {% for d in departamentos %}<li><a href="{{ url(d.path) }}">{{ d.nombre }} <span>{{ miles(d.n) }}</span></a></li>{% endfor %}
   </ul>
 </section>
 
-<section class="bloque">
-  <h2>Licitaciones por monto publicado</h2>
-  <ul class="deps">
-    {% for r in rangos %}<li><a href="{{ url(r.path) }}">{{ r.nombre }} <span>{{ miles(r.n) }}</span></a></li>{% endfor %}
-  </ul>
-  <p class="bloque-nota">Muchas licitaciones de bienes y servicios no publican su monto en los datos abiertos; esas no aparecen aquí.</p>
+<section class="bloque faq">
+  <div class="sec-cab">
+    <div><p class="ceja">Dudas comunes</p><h2>Preguntas frecuentes sobre las licitaciones en Perú</h2></div>
+  </div>
+  <div class="faq-lista">
+  <div class="faq-item"><h3>¿Dónde se publican las licitaciones del Estado peruano?</h3>
+  <p>En el SEACE, el sistema de contrataciones del OECE. Ahí las entidades publican la convocatoria, las bases, el cronograma y la buena pro. {{ marca }} toma esas convocatorias de los datos abiertos del OECE y las ordena por fecha límite de consultas; cada una enlaza a su ficha oficial.</p></div>
+  <div class="faq-item"><h3>¿Qué necesito para participar en una licitación?</h3>
+  <p>Tener inscripción vigente en el Registro Nacional de Proveedores (RNP) en el registro que corresponda (bienes, servicios u obras) y registrarte como participante en el SEACE dentro del plazo. Lo explicamos paso a paso en <a href="{{ url('/como-inscribirse-en-el-rnp/') }}">cómo inscribirse en el RNP</a> y <a href="{{ url('/como-participar-en-una-licitacion/') }}">cómo participar en una licitación</a>.</p></div>
+  <div class="faq-item"><h3>¿Están todas las licitaciones del Perú?</h3>
+  <p>Están los procedimientos convocados que publica la API de datos abiertos del OECE: licitaciones públicas, concursos públicos, subastas inversas y comparaciones de precios. No están las contrataciones menores (de hasta 8 UIT), que no vienen en esos datos, ni los convenios y contrataciones directas, que no son abiertas a cualquier proveedor.</p></div>
+  <div class="faq-item"><h3>¿Cuánto cuesta y cada cuánto se actualiza?</h3>
+  <p>Es gratis y no pide cuenta ni datos personales. Las licitaciones se actualizan cada día, en cuanto el OECE publica sus datos. Busca por lo que vendes, por tu región o por <a href="{{ url('/esta-semana/') }}">las que cierran esta semana</a>.</p></div>
+  </div>
 </section>
 
-<section class="bloque faq">
-  <h2>Preguntas frecuentes sobre las licitaciones en Perú</h2>
-  <h3>¿Dónde se publican las licitaciones del Estado peruano?</h3>
-  <p>En el SEACE, el sistema de contrataciones del OECE. Ahí las entidades publican la convocatoria, las bases, el cronograma y la buena pro. {{ marca }} toma esas convocatorias de los datos abiertos del OECE y las ordena por fecha límite de consultas; cada una enlaza a su ficha oficial.</p>
-  <h3>¿Qué necesito para participar en una licitación?</h3>
-  <p>Tener inscripción vigente en el Registro Nacional de Proveedores (RNP) en el registro que corresponda (bienes, servicios u obras) y registrarte como participante en el SEACE dentro del plazo. Lo explicamos paso a paso en <a href="{{ url('/como-inscribirse-en-el-rnp/') }}">cómo inscribirse en el RNP</a> y <a href="{{ url('/como-participar-en-una-licitacion/') }}">cómo participar en una licitación</a>.</p>
-  <h3>¿Están todas las licitaciones del Perú?</h3>
-  <p>Están los procedimientos convocados que publica la API de datos abiertos del OECE: licitaciones públicas, concursos públicos, subastas inversas y comparaciones de precios. No están las contrataciones menores (de hasta 8 UIT), que no vienen en esos datos, ni los convenios y contrataciones directas, que no son abiertas a cualquier proveedor.</p>
-  <h3>¿Cuánto cuesta y cada cuánto se actualiza?</h3>
-  <p>Es gratis y no pide cuenta ni datos personales. Las licitaciones se actualizan cada día, en cuanto el OECE publica sus datos. Busca por lo que vendes, por tu región o por <a href="{{ url('/esta-semana/') }}">las que cierran esta semana</a>.</p>
+<section class="bloque bloque-acerca">
+  <div>
+  <h2>¿Qué es {{ marca }}?</h2>
+  <p class="heroe-texto">Licitaciones públicas, concursos y subastas de todo el Perú: municipalidades, gobiernos regionales, hospitales y ministerios, tomadas de los datos abiertos del OECE (SEACE) y actualizadas cada día. Cada una enlaza a su ficha oficial. Para participar necesitas estar inscrito en el RNP y registrarte en el SEACE dentro del plazo.</p>
+  </div>
 </section>
 {% endblock %}
 {% block scripts %}<script src="{{ buscar_js }}" defer></script>{% endblock %}

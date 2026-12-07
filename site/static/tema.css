@@ -1,0 +1,57 @@
+/* ==========================================================================
+   TEMA DE LICITAR HOY (mismo de Chamba al Toque) · el único archivo para cambiar el look
+   --------------------------------------------------------------------------
+   · Color de marca: cambia la escala --marca-* (o solo --pri y --boton).
+     El azul se usa como ACENTO: botones, enlaces, detalles. Las superficies
+     grandes son blancas o grises; el pie es pizarra oscura.
+     Recuerda cambiar también <meta name="theme-color"> en templates/base.html.
+   · Tipografía: cambia --f (y el @font-face de abajo si usas otra fuente).
+   · Esquinas, sombras y espacios: --r-*, --sombra-*, --e1 … --e8.
+   · Modo oscuro: el bloque @media(prefers-color-scheme:dark) de abajo.
+   Todos los componentes (estilos.css) leen estas variables; no hay colores
+   sueltos fuera de este archivo salvo blancos/negros con transparencia.
+   El build junta tema.css + estilos.css, los minifica y los publica como estilos.<huella>.css.
+   ========================================================================== */
+
+/* Fuentes de Licitar Hoy (licencia OFL), servidas desde el mismo sitio: Inter para el texto, Inter Display para
+   títulos y JetBrains Mono para montos, nomenclaturas y etiquetas (estilo "ficha técnica").
+   sin pedir nada a terceros, más rápida y sin bloquear el primer pintado. */
+@font-face{font-family:"Inter";font-style:normal;font-weight:300 500;font-display:swap;src:url(/fuentes/inter-400.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:600 700;font-display:swap;src:url(/fuentes/inter-600.woff2) format("woff2")}
+@font-face{font-family:"Inter Display";font-style:normal;font-weight:800 900;font-display:swap;src:url(/fuentes/inter-display-800.woff2) format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:400 700;font-display:swap;src:url(/fuentes/jetbrains-mono-500.woff2) format("woff2")}
+
+:root{color-scheme:light dark;
+/* Marca de Licitar Hoy: azul marino de documento oficial (Chamba al Toque usa rojo) */
+--marca-50:#eff4ff;--marca-100:#dbe6fe;--marca-200:#bfd3fe;--marca-500:#2f6fd6;--marca-600:#1d4f91;--marca-700:#173f78;--marca-800:#14284b;--marca-900:#0f1d38;
+/* Neutros pizarra */
+--piz-50:#f8fafc;--piz-100:#f1f5f9;--piz-200:#e2e8f0;--piz-300:#cbd5e1;--piz-400:#94a3b8;--piz-500:#64748b;--piz-600:#475569;--piz-800:#1e293b;--piz-900:#0f172a;--piz-950:#0b1120;
+/* Roles */
+--papel:#fff;--caja:#fff;--suave:var(--piz-50);--hundido:var(--piz-100);--linea:var(--piz-200);--linea-fuerte:var(--piz-300);
+--tinta:var(--piz-900);--mute:var(--piz-600);
+--pri:var(--marca-700);--pri-hover:var(--marca-800);--pri-activo:var(--marca-900);--pri-suave:var(--marca-50);--pri-borde:var(--marca-200);
+--boton:var(--marca-600);--boton-hover:var(--marca-700);--boton-activo:var(--marca-800);--sobre-boton:#fff;
+--oscuro:var(--piz-900);--oscuro-2:var(--piz-950);--oscuro-texto:var(--piz-400);
+--dato:#047857;--dato-fondo:#ecfdf5;
+/* Detalles: degradado del título de portada, halos y puntos del fondo, texto sobre fondos oscuros */
+--degradado-1:var(--marca-600);--degradado-2:var(--marca-800);--halo-1:var(--marca-50);--halo-2:var(--piz-100);--puntos:#0f172a14;--vivo:#34d399;
+--sobre-oscuro:var(--piz-300);--enlace-oscuro:#b9d0ff;--sobre-marca-suave:var(--marca-200);--oscuro-caja:var(--piz-800);--oscuro-borde-fuerte:#334155;
+/* Héroe de la portada: degradado azul marino y franja azul */
+--heroe-1:#1f58a3;--heroe-2:#14284b;--heroe-3:#0b1730;--heroe-texto:#dbe6fe;
+--bandera:linear-gradient(90deg,#1d4f91,#3b82f6 60%,#93c5fd);
+/* Paginación: página actual en gris suave con número oscuro */
+--pag-actual:var(--piz-200);--sobre-pag-actual:var(--piz-900);
+/* Logo */
+--logo-fondo:var(--marca-600);--logo-trazo:#fff;
+/* Estados */
+--ok:#047857;--ok-fondo:#ecfdf5;--ok-borde:#a7f3d0;--aviso:#92400e;--aviso-fondo:#fffbeb;--aviso-borde:#fbbf24;--aviso-punto:#f59e0b;--error:#b91c1c;--error-fondo:#fef2f2;--info:#1e3a8a;--info-fondo:#eff6ff;--info-borde:#bfdbfe;
+--foco:#2563eb;
+/* Tipografía, forma y espacio */
+--f:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--f-titulo:"Inter Display","Inter",system-ui,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Consolas,monospace;
+/* Segundo acento: cian de plano técnico (subrayados, avance, detalles) */
+--cian:#0891b2;--cian-claro:#22d3ee;--plano:#1d4f9114;
+--r-s:4px;--r-m:6px;--r-l:10px;--r-pill:999px;
+--sombra-s:0 1px 2px #0f172a0d,0 1px 3px #0f172a0a;--sombra-m:0 12px 32px -12px #0f172a29,0 2px 6px #0f172a0a;--sombra-l:0 30px 60px -20px #1e3a8a40;
+--e1:4px;--e2:8px;--e3:12px;--e4:16px;--e5:24px;--e6:32px;--e7:56px;--e8:88px}
+@media(prefers-color-scheme:dark){:root{--papel:var(--piz-950);--caja:#111a2e;--suave:#0e1627;--hundido:#16213a;--linea:#1f2a44;--linea-fuerte:#2c3a5a;--tinta:#e2e8f0;--mute:#94a3b8;--pri:#8db4ff;--pri-hover:#b9d0ff;--pri-activo:#dbe6fe;--pri-suave:#12203d;--pri-borde:#22396a;--boton:#3b6fd0;--boton-hover:#2f5fb8;--boton-activo:#1d4f91;--dato:#34d399;--dato-fondo:#06281f;--ok:#34d399;--ok-fondo:#06281f;--aviso:#fcd34d;--aviso-fondo:#2a1f05;--aviso-borde:#a16207;--error:#fca5a5;--error-fondo:#2c1212;--info:#bfdbfe;--info-fondo:#13213f;--info-borde:#1e40af;--foco:#93c5fd;--pag-actual:#cbd5e1;--sobre-pag-actual:#0f172a;--ok-borde:#065f46;--degradado-1:#8db4ff;--degradado-2:#b9d0ff;--halo-1:#1e3a8a40;--halo-2:#16213a;--puntos:#ffffff12;--sombra-s:none;--sombra-m:0 12px 32px -12px #000c;--sombra-l:0 30px 60px -20px #000e}}
+
