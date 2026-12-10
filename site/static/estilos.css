@@ -1223,6 +1223,12 @@ h1,h2{letter-spacing:-.035em}
 /* Franja superior clara y cabecera azul marino sólida */
 .cab-top{background:var(--suave);color:var(--mute);border-bottom:1px solid var(--linea)}
 .cab-top-toca{color:var(--tinta)}
+/* Facebook y WhatsApp de toca.pe en la franja: visibles también en celular */
+.cab-top-der{margin-left:auto}
+.cab-top p.cab-top-redes{display:flex;flex:none;gap:4px;overflow:visible}
+.cab-top-redes a{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;transition:transform .15s}
+.cab-top-redes a:hover{transform:scale(1.12)}
+.cab-top-redes svg{display:block}
 .cab,.cab-flotando{background:var(--marca-800);-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0;box-shadow:none}
 .cab-flotando{box-shadow:0 10px 30px -16px #0b1730cc}
 .cab .marca,.cab .marca:hover{color:#fff}

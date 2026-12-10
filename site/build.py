@@ -200,6 +200,9 @@ CREADOR = {
         ("Marketing digital", "https://toca.pe/servicios/marketing-digital/"),
         ("CRM a medida", "https://toca.pe/servicios/crm/"),
     ],
+    # Íconos de la franja superior (mismo Facebook y WhatsApp que toca.pe, TocaPe/web/assets/js/config.js)
+    "facebook": "https://www.facebook.com/tocape.web",
+    "whatsapp": "https://wa.me/51967542776?text=" + "Hola%2C%20vengo%20de%20Licitar%20Hoy",
 }
 OTRAS_HERRAMIENTAS = [  # otras herramientas gratis de toca.pe (pie, portada y /acerca/)
     ("Chamba al Toque", "https://chambearhoy.toca.pe/", "convocatorias de trabajo en el Estado"),
