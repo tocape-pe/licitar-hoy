@@ -92,12 +92,13 @@
   <div class="envoltura cab-top-fila">
     <p><span class="cab-top-larga">Licitaciones del Estado peruano · </span>Actualizado el {{ actualizado_txt }}</p>
     <p class="cab-top-der"><span class="cab-top-sellos">Gratis · Sin registro · Datos del OECE · </span><a class="cab-top-toca" href="{{ enlace_creador(creador.url, 'franja') }}" rel="noopener">Hecho por <span class="toca-marca">toca<b>.pe</b></span></a></p>
-    <p class="cab-top-redes">
-      <a class="red-fb" href="{{ creador.facebook }}" target="_blank" rel="noopener" aria-label="Síguenos en Facebook (se abre en una nueva pestaña)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="12" fill="#1877f2"/><path fill="#fff" d="M13.4 19.5v-6h2l.3-2.4h-2.3V9.6c0-.7.2-1.2 1.2-1.2h1.2V6.3c-.2 0-1-.1-1.8-.1-1.8 0-3 1.1-3 3.1v1.8h-2v2.4h2v6z"/></svg></a>
-      <a class="red-wa" href="{{ creador.whatsapp }}" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp (se abre en una nueva pestaña)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="12" fill="#25d366"/><path fill="#fff" d="M12 5.2a6.8 6.8 0 0 0-5.9 10.2L5.2 18.8l3.5-.9A6.8 6.8 0 1 0 12 5.2zm3.9 9.6c-.2.5-1 .9-1.4.9-.4.1-.8.1-1.3-.1-.3-.1-.7-.2-1.2-.5-2.1-.9-3.5-3-3.6-3.2-.1-.1-.9-1.1-.9-2.2s.6-1.5.8-1.8c.2-.2.4-.3.6-.3h.4c.1 0 .3 0 .5.4l.7 1.6c.1.1.1.3 0 .4l-.2.4-.3.3c-.1.1-.2.2-.1.4.1.2.6 1 1.3 1.6.9.8 1.6 1 1.8 1.1.2.1.4.1.5-.1l.6-.8c.1-.2.3-.2.5-.1l1.5.7c.2.1.4.2.4.3.1.1.1.5-.1 1z"/></svg></a>
-    </p>
   </div>
 </div>
+<!-- Barra flotante izquierda: Facebook y WhatsApp de toca.pe -->
+<nav class="redes-flot" aria-label="Redes de toca.pe">
+  <a class="red-fb" href="{{ creador.facebook }}" target="_blank" rel="noopener" aria-label="Síguenos en Facebook (se abre en una nueva pestaña)"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="12" fill="#1877f2"/><path fill="#fff" d="M13.4 19.5v-6h2l.3-2.4h-2.3V9.6c0-.7.2-1.2 1.2-1.2h1.2V6.3c-.2 0-1-.1-1.8-.1-1.8 0-3 1.1-3 3.1v1.8h-2v2.4h2v6z"/></svg></a>
+  <a class="red-wa" href="{{ creador.whatsapp }}" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp (se abre en una nueva pestaña)"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="12" fill="#25d366"/><path fill="#fff" d="M12 5.2a6.8 6.8 0 0 0-5.9 10.2L5.2 18.8l3.5-.9A6.8 6.8 0 1 0 12 5.2zm3.9 9.6c-.2.5-1 .9-1.4.9-.4.1-.8.1-1.3-.1-.3-.1-.7-.2-1.2-.5-2.1-.9-3.5-3-3.6-3.2-.1-.1-.9-1.1-.9-2.2s.6-1.5.8-1.8c.2-.2.4-.3.6-.3h.4c.1 0 .3 0 .5.4l.7 1.6c.1.1.1.3 0 .4l-.2.4-.3.3c-.1.1-.2.2-.1.4.1.2.6 1 1.3 1.6.9.8 1.6 1 1.8 1.1.2.1.4.1.5-.1l.6-.8c.1-.2.3-.2.5-.1l1.5.7c.2.1.4.2.4.3.1.1.1.5-.1 1z"/></svg></a>
+</nav>
 <header class="cab">
   <span class="cab-avance" aria-hidden="true"></span>
   <div class="envoltura cab-fila">
