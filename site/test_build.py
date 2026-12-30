@@ -114,6 +114,13 @@ def test_construye_sitio_completo(tmp_path):
     assert gb not in (pub / "index.html").read_text(encoding="utf-8")
     assert gb not in (pub / "glosario" / "index.html").read_text(encoding="utf-8")
     assert gb in (pub / "objeto" / "obras" / "index.html").read_text(encoding="utf-8")
+    # 30-dic-2026: solo estos listados se reabren; ni su paginación ni las fichas
+    assert len(B.ABIERTAS_A_GOOGLE) <= 3
+    assert gb not in (pub / "adjudicadas" / "index.html").read_text(encoding="utf-8")
+    assert "/adjudicadas/<" in (pub / "sitemap-info.xml").read_text(encoding="utf-8")
+    assert not B.para_google("/adjudicadas/pagina/2/", "listado.html")
+    assert all(gb in f.read_text(encoding="utf-8") or 'name="robots" content="noindex' in f.read_text(encoding="utf-8")
+               for f in (pub / "licitacion").glob("*/index.html"))
     assert "sitemap-listados" not in (pub / "sitemap.xml").read_text(encoding="utf-8")
     html = next((pub / "licitacion").glob("*1261357/index.html")).read_text(encoding="utf-8")
     assert '"@type":"Demand"' in html and 'content="index' in html
